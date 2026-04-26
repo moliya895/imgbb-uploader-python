@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>排序功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background: #667eea;
+            color: white;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <h1>排序功能测试</h1>
+    
+    <div class="test-section">
+        <h2>测试数据</h2>
+        <div id="testData"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>排序测试</h2>
+        <button onclick="testNameSort('asc')">按名称升序</button>
+        <button onclick="testNameSort('desc')">按名称降序</button>
+        <button onclick="testSizeSort('asc')">按大小升序</button>
+        <button onclick="testSizeSort('desc')">按大小降序</button>
+        <button onclick="testDateSort('asc')">按日期升序</button>
+        <button onclick="testDateSort('desc')">按日期降序</button>
+        <div id="sortResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>实际页面测试</h2>
+        <p>打开 <a href="/static/gallery.html" target="_blank">gallery.html</a> 测试排序功能</p>
+        <ul>
+            <li>选择一个相册</li>
+            <li>使用排序下拉框选择排序字段（文件名/文件大小/上传日期）</li>
+            <li>点击排序方向按钮切换升序/降序</li>
+            <li>观察图片顺序是否正确变化</li>
+        </ul>
+    </div>
+
+    <script>
+        // 测试数据
+        const testImages = [
+            { file_name: '图片A.jpg', size: 1024000, uploaded_at: '2024-01-15T10:00:00' },
+            { file_name: '图片C.jpg', size: 512000, uploaded_at: '2024-01-10T10:00:00' },
+            { file_name: '图片B.jpg', size: 2048000, uploaded_at: '2024-01-20T10:00:00' },
+            { file_name: 'Photo1.jpg', size: 768000, uploaded_at: '2024-01-12T10:00:00' },
+            { file_name: 'Photo3.jpg', size: 1536000, uploaded_at: '2024-01-18T10:00:00' },
+        ];
+
+        // 显示测试数据
+        document.getElementById('testData').innerHTML = testImages.map(img => 
+            `<div>${img.file_name} - ${(img.size / 1024).toFixed(0)}KB - ${img.uploaded_at}</div>`
+        ).join('');
+
+        // 排序函数（从 gallery.html 复制）
+        function sortImages(images, field, direction) {
+            return images.sort((a, b) => {
+                let comparison = 0;
+
+                switch (field) {
+                    case 'name':
+                        comparison = a.file_name.localeCompare(b.file_name, 'zh-CN');
+                        break;
+                    case 'size':
+                        comparison = a.size - b.size;
+                        break;
+                    case 'date':
+                        comparison = new Date(a.uploaded_at) - new Date(b.uploaded_at);
+                        break;
+                }
+
+                return direction === 'asc' ? comparison : -comparison;
+            });
+        }
+
+        function testNameSort(direction) {
+            const sorted = sortImages([...testImages], 'name', direction);
+            displayResult('按名称' + (direction === 'asc' ? '升序' : '降序'), sorted);
+        }
+
+        function testSizeSort(direction) {
+            const sorted = sortImages([...testImages], 'size', direction);
+            displayResult('按大小' + (direction === 'asc' ? '升序' : '降序'), sorted);
+        }
+
+        function testDateSort(direction) {
+            const sorted = sortImages([...testImages], 'date', direction);
+            displayResult('按日期' + (direction === 'asc' ? '升序' : '降序'), sorted);
+        }
+
+        function displayResult(title, images) {
+            const resultDiv = document.getElementById('sortResult');
+            resultDiv.innerHTML = `
+                <h3>${title}</h3>
+                ${images.map((img, index) => 
+                    `<div class="test-result success">
+                        ${index + 1}. ${img.file_name} - ${(img.size / 1024).toFixed(0)}KB - ${img.uploaded_at}
+                    </div>`
+                ).join('')}
+            `;
+        }
+    </script>
+</body>
+</html>

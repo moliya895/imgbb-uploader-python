@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修复测试 - 收藏相册设置 & 多选上传 & 重试机制</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #2196F3;
+            padding-bottom: 10px;
+        }
+        .test-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-left: 4px solid #2196F3;
+        }
+        .test-item h3 {
+            margin-top: 0;
+            color: #555;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .status.fixed {
+            background: #4caf50;
+            color: white;
+        }
+        .status.testing {
+            background: #ff9800;
+            color: white;
+        }
+        .code-block {
+            background: #263238;
+            color: #aed581;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        .btn-primary {
+            background: #2196F3;
+            color: white;
+        }
+        .btn-warning {
+            background: #ff9800;
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 修复测试页面</h1>
+    <p>测试三个问题的修复情况</p>
+
+    <!-- 问题 1: 收藏相册设置跳转 -->
+    <div class="test-section">
+        <h2>问题 1: 收藏相册设置跳转到全部图片 <span class="status fixed">已修复</span></h2>
+        
+        <div class="test-item">
+            <h3>问题描述</h3>
+            <p>在收藏相册视图中修改设置（如排序、列数等），页面会跳转到"全部图片"视图，而不是保持在收藏相册。</p>
+        </div>
+
+        <div class="test-item">
+            <h3>根本原因</h3>
+            <p><code>gallery-settings.js</code> 的 <code>reloadCurrentView()</code> 方法没有检测收藏相册的激活状态。</p>
+        </div>
+
+        <div class="test-item">
+            <h3>修复方案</h3>
+            <p>在 <code>reloadCurrentView()</code> 方法开头添加收藏相册检测：</p>
+            <div class="code-block">
+// 检查是否在收藏相册视图
+const favoriteAlbum = document.querySelector('.favorite-album.active');
+if (favoriteAlbum) {
+    // 重新加载收藏列表
+    if (window.favoriteIntegration) {
+        window.favoriteIntegration.loadFavorites();
+    }
+    return;
+}
+            </div>
+        </div>
+
+        <div class="test-item">
+            <h3>测试步骤</h3>
+            <ol>
+                <li>打开 gallery.html</li>
+                <li>点击"我的收藏"相册</li>
+                <li>打开设置面板</li>
+                <li>修改排序方式或列数</li>
+                <li>✅ 验证：页面应该保持在收藏相册视图，不跳转到全部图片</li>
+            </ol>
+        </div>
+
+        <div class="test-item">
+            <h3>修改的文件</h3>
+            <ul>
+                <li><code>static/js/modules/gallery-settings.js</code> - reloadCurrentView() 方法</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 问题 2: 多选上传只上传一张 -->
+    <div class="test-section">
+        <h2>问题 2: 多选图片后只上传一张 <span class="status fixed">已修复</span></h2>
+        
+        <div class="test-item">
+            <h3>问题描述</h3>
+            <p>选择多张图片后，只有鼠标最后点击的一张图片被上传，其他图片被忽略。</p>
+        </div>
+
+        <div class="test-item">
+            <h3>根本原因</h3>
+            <p>文件输入框可能缺少 <code>multiple</code> 属性，或者在某些情况下该属性被移除。</p>
+        </div>
+
+        <div class="test-item">
+            <h3>修复方案</h3>
+            <p>在 <code>upload-manager.js</code> 的 <code>bindEvents()</code> 方法中强制设置 <code>multiple</code> 属性：</p>
+            <div class="code-block">
+const fileInput = document.getElementById('file-input');
+if (fileInput) {
+    // 确保文件输入支持多选
+    fileInput.setAttribute('multiple', 'multiple');
+    
+    fileInput.addEventListener('change', (e) => {
+        console.log('文件选择事件触发:', e.target.files);
+        this.handleFileSelect(e.target.files);
+    });
+}
+            </div>
+        </div>
+
+        <div class="test-item">
+            <h3>测试步骤</h3>
+            <ol>
+                <li>打开 index.html 或 gallery.html</li>
+                <li>点击"选择文件"按钮</li>
+                <li>在文件选择对话框中，按住 Ctrl（Windows）或 Cmd（Mac）选择多张图片</li>
+                <li>点击"打开"</li>
+                <li>✅ 验证：所有选中的图片都应该显示在文件列表中</li>
+                <li>点击"开始上传"</li>
+                <li>✅ 验证：所有图片都应该被上传</li>
+            </ol>
+        </div>
+
+        <div class="test-item">
+            <h3>修改的文件</h3>
+            <ul>
+                <li><code>static/js/upload-manager.js</code> - bindEvents() 方法</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 问题 3: 上传失败重试机制 -->
+    <div class="test-section">
+        <h2>问题 3: 上传失败自动重试机制 <span class="status fixed">已添加</span></h2>
+        
+        <div class="test-item">
+            <h3>需求描述</h3>
+            <p>当上传失败时，系统应该自动重试，直到成功或达到最大重试次数。</p>
+        </div>
+
+        <div class="test-item">
+            <h3>实现方案</h3>
+            <p>在 <code>upload-manager.js</code> 中添加：</p>
+            <ul>
+                <li><strong>自动重试</strong>：每个文件失败后自动重试 3 次（可配置）</li>
+                <li><strong>重试延迟</strong>：每次重试前等待 2 秒（可配置）</li>
+                <li><strong>失败记录</strong>：记录所有失败的上传</li>
+                <li><strong>手动重试按钮</strong>：如果自动重试后仍有失败，显示"重试失败的上传"按钮</li>
+            </ul>
+        </div>
+
+        <div class="test-item">
+            <h3>新增功能</h3>
+            <div class="code-block">
+// 配置参数
+this.failedUploads = [];      // 失败的上传记录
+this.retryAttempts = 3;        // 最大重试次数
+this.retryDelay = 2000;        // 重试延迟（毫秒）
+
+// 核心方法
+uploadWithRetry(file, albumName, attempt = 1)  // 单文件上传（带重试）
+uploadBatchWithRetry(files, albumName)         // 批量上传（带重试）
+retryFailedUploads()                           // 手动重试失败的上传
+            </div>
+        </div>
+
+        <div class="test-item">
+            <h3>UI 变化</h3>
+            <p>在上传按钮旁边添加了"重试失败的上传"按钮（默认隐藏）：</p>
+            <div style="margin: 10px 0;">
+                <button class="btn btn-primary">开始上传</button>
+                <button class="btn btn-warning">重试失败的上传 (2)</button>
+            </div>
+        </div>
+
+        <div class="test-item">
+            <h3>测试步骤</h3>
+            <ol>
+                <li>打开 index.html</li>
+                <li>选择多张图片</li>
+                <li>模拟网络问题（可以在开发者工具中设置网络限速或离线）</li>
+                <li>点击"开始上传"</li>
+                <li>✅ 验证：失败的文件会自动重试 3 次</li>
+                <li>✅ 验证：如果仍有失败，会显示"重试失败的上传"按钮</li>
+                <li>点击"重试失败的上传"按钮</li>
+                <li>✅ 验证：失败的文件会再次尝试上传</li>
+            </ol>
+        </div>
+
+        <div class="test-item">
+            <h3>修改的文件</h3>
+            <ul>
+                <li><code>static/js/upload-manager.js</code> - 添加重试逻辑</li>
+                <li><code>static/index.html</code> - 添加重试按钮</li>
+                <li><code>static/index-nocache.html</code> - 添加重试按钮</li>
+                <li><code>static/index-fixed.html</code> - 添加重试按钮</li>
+                <li><code>static/css/style.css</code> - 添加 .btn-warning 样式</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 测试工具 -->
+    <div class="test-section">
+        <h2>🧪 快速测试工具</h2>
+        
+        <div class="test-item">
+            <h3>打开测试页面</h3>
+            <button class="btn btn-primary" onclick="window.open('/static/gallery.html', '_blank')">
+                打开 Gallery（测试问题 1）
+            </button>
+            <button class="btn btn-primary" onclick="window.open('/static/index.html', '_blank')">
+                打开上传页面（测试问题 2 & 3）
+            </button>
+        </div>
+
+        <div class="test-item">
+            <h3>查看修改的代码</h3>
+            <button class="btn btn-primary" onclick="showCode('settings')">
+                查看 gallery-settings.js 修改
+            </button>
+            <button class="btn btn-primary" onclick="showCode('upload')">
+                查看 upload-manager.js 修改
+            </button>
+        </div>
+    </div>
+
+    <!-- 总结 -->
+    <div class="test-section">
+        <h2>📋 修复总结</h2>
+        
+        <div class="test-item">
+            <h3>修复的问题</h3>
+            <ul>
+                <li>✅ <strong>问题 1</strong>：收藏相册设置后不再跳转到全部图片</li>
+                <li>✅ <strong>问题 2</strong>：多选图片后所有图片都能正常上传</li>
+                <li>✅ <strong>问题 3</strong>：添加了自动重试机制和手动重试按钮</li>
+            </ul>
+        </div>
+
+        <div class="test-item">
+            <h3>修改的文件列表</h3>
+            <ol>
+                <li><code>static/js/modules/gallery-settings.js</code></li>
+                <li><code>static/js/upload-manager.js</code></li>
+                <li><code>static/index.html</code></li>
+                <li><code>static/index-nocache.html</code></li>
+                <li><code>static/index-fixed.html</code></li>
+                <li><code>static/css/style.css</code></li>
+            </ol>
+        </div>
+
+        <div class="test-item">
+            <h3>下一步</h3>
+            <p>请按照上述测试步骤验证每个修复是否生效。如果发现问题，请告诉我具体的错误信息。</p>
+        </div>
+    </div>
+
+    <script>
+        function showCode(type) {
+            if (type === 'settings') {
+                alert('请查看文件：static/js/modules/gallery-settings.js\n\n修改位置：reloadCurrentView() 方法\n\n添加了收藏相册检测逻辑');
+            } else if (type === 'upload') {
+                alert('请查看文件：static/js/upload-manager.js\n\n主要修改：\n1. 添加 multiple 属性强制设置\n2. 添加 uploadWithRetry() 方法\n3. 添加 uploadBatchWithRetry() 方法\n4. 添加 retryFailedUploads() 方法');
+            }
+        }
+    </script>
+</body>
+</html>

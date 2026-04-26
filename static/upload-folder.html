@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件夹上传 - ImgBB Gallery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+        }
+
+        .upload-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f0f0;
+        }
+
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #e8e8ff;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-hint {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .options {
+            margin-top: 2rem;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .option {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .option label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+        }
+
+        .file-list {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .file-list.active {
+            display: block;
+        }
+
+        .file-tree {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .folder-item {
+            margin-bottom: 1rem;
+        }
+
+        .folder-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0.5rem 0.5rem 2rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .file-name {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .file-status {
+            font-size: 0.85rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #f0f0f0;
+            color: #7f8c8d;
+        }
+
+        .status-uploading {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-skipped {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .progress-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .progress-section.active {
+            display: block;
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar-container {
+            background: #f0f0f0;
+            border-radius: 8px;
+            height: 30px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .log-section {
+            background: #2c3e50;
+            color: #ecf0f1;
+            border-radius: 8px;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        .log-entry {
+            margin-bottom: 0.5rem;
+        }
+
+        .log-time {
+            color: #95a5a6;
+        }
+
+        .log-success {
+            color: #2ecc71;
+        }
+
+        .log-error {
+            color: #e74c3c;
+        }
+
+        .log-info {
+            color: #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-folder-open"></i> 文件夹批量上传</h1>
+            <p class="subtitle">支持递归扫描子文件夹，自动创建相册，断点续传</p>
+        </div>
+
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                <div class="upload-text">拖拽文件或文件夹到这里</div>
+                <div class="upload-hint">或点击下方按钮选择</div>
+            </div>
+            <input type="file" id="folderInput" webkitdirectory directory multiple style="display: none;">
+            <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button class="btn" onclick="document.getElementById('fileInput').click()" style="flex: 1;">
+                    <i class="fas fa-images"></i> 选择多个文件
+                </button>
+                <button class="btn" onclick="document.getElementById('folderInput').click()" style="flex: 1;">
+                    <i class="fas fa-folder-open"></i> 选择文件夹
+                </button>
+            </div>
+
+            <div class="options">
+                <div class="option">
+                    <label>目标相册</label>
+                    <select id="albumSelect" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem;">
+                        <option value="">根目录（按文件夹自动创建相册）</option>
+                    </select>
+                    <div style="font-size: 0.85rem; color: #7f8c8d; margin-top: 0.25rem;">
+                        选择相册后，所有图片将上传到该相册
+                    </div>
+                </div>
+                <div class="option">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="recursiveCheck" checked>
+                        <span>递归扫描子文件夹</span>
+                    </label>
+                </div>
+                <div class="option">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="resumeCheck" checked>
+                        <span>启用断点续传</span>
+                    </label>
+                </div>
+                <div class="option">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="retryCheck" checked>
+                        <span>失败自动重试（最多3次）</span>
+                    </label>
+                </div>
+                <div class="option">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="skipDuplicatesCheck" checked>
+                        <span>跳过重复图片</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="file-list" id="fileList">
+            <h2 style="margin-bottom: 1rem; color: #2c3e50;">
+                <i class="fas fa-list"></i> 文件列表
+                <span id="fileCount" style="color: #7f8c8d; font-size: 0.9rem; font-weight: normal;"></span>
+            </h2>
+            <div class="file-tree" id="fileTree"></div>
+            <div class="action-buttons">
+                <button class="btn" id="startUploadBtn">
+                    <i class="fas fa-upload"></i> 开始上传
+                </button>
+                <button class="btn btn-secondary" id="clearBtn">
+                    <i class="fas fa-trash"></i> 清空列表
+                </button>
+            </div>
+        </div>
+
+        <div class="progress-section" id="progressSection">
+            <h2 style="margin-bottom: 1.5rem; color: #2c3e50;">
+                <i class="fas fa-chart-line"></i> 上传进度
+            </h2>
+            <div class="progress-stats">
+                <div class="stat">
+                    <div class="stat-value" id="totalFiles">0</div>
+                    <div class="stat-label">总文件数</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="uploadedFiles">0</div>
+                    <div class="stat-label">已上传</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="skippedFiles">0</div>
+                    <div class="stat-label">跳过</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="failedFiles">0</div>
+                    <div class="stat-label">失败</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="uploadSpeed">0</div>
+                    <div class="stat-label">速度 (张/分钟)</div>
+                </div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar">0%</div>
+            </div>
+            <div class="action-buttons">
+                <button class="btn" id="pauseBtn">
+                    <i class="fas fa-pause"></i> 暂停
+                </button>
+                <button class="btn btn-secondary" id="cancelBtn">
+                    <i class="fas fa-stop"></i> 取消
+                </button>
+            </div>
+            <div class="log-section" id="logSection"></div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let allFiles = [];
+        let filesByFolder = new Map();
+        let uploadQueue = [];
+        let uploadedCount = 0;
+        let failedCount = 0;
+        let skippedCount = 0;
+        let isUploading = false;
+        let isPaused = false;
+        let startTime = null;
+        const MAX_RETRIES = 3;
+        const STORAGE_KEY = 'imgbb_upload_progress';
+        let albums = []; // 相册列表
+
+        // DOM 元素
+        const uploadArea = document.getElementById('uploadArea');
+        const folderInput = document.getElementById('folderInput');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const fileTree = document.getElementById('fileTree');
+        const progressSection = document.getElementById('progressSection');
+        const startUploadBtn = document.getElementById('startUploadBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const albumSelect = document.getElementById('albumSelect');
+
+        // 初始化
+        loadAlbums(); // 加载相册列表
+        folderInput.addEventListener('change', handleFolderSelect);
+        fileInput.addEventListener('change', handleFileSelect); // 添加文件选择处理
+        startUploadBtn.addEventListener('click', startUpload);
+        pauseBtn.addEventListener('click', togglePause);
+        cancelBtn.addEventListener('click', cancelUpload);
+        clearBtn.addEventListener('click', clearFiles);
+
+        // 加载相册列表
+        async function loadAlbums() {
+            try {
+                const response = await fetch('/api/albums');
+                const result = await response.json();
+                albums = result.data || [];
+                
+                // 填充下拉框
+                albumSelect.innerHTML = '<option value="">根目录（按文件夹自动创建相册）</option>';
+                albums.forEach(album => {
+                    const option = document.createElement('option');
+                    option.value = album.id;
+                    option.textContent = `${album.name} (${album.image_count} 张图片)`;
+                    albumSelect.appendChild(option);
+                });
+                
+                console.log(`✓ 加载了 ${albums.length} 个相册`);
+            } catch (error) {
+                console.error('加载相册失败:', error);
+                addLog('error', '加载相册列表失败');
+            }
+        }
+
+        // 拖拽上传
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            // 优先使用 files，如果没有则使用 items
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                // 直接拖拽文件
+                const files = Array.from(e.dataTransfer.files);
+                console.log(`拖拽了 ${files.length} 个文件`);
+                processFiles(files, true); // true 表示直接拖拽的文件
+            } else if (e.dataTransfer.items) {
+                // 拖拽文件夹或混合内容
+                const items = e.dataTransfer.items;
+                handleDroppedItems(items);
+            }
+        });
+
+        // 处理文件夹选择
+        function handleFolderSelect(e) {
+            const files = Array.from(e.target.files);
+            processFiles(files);
+        }
+
+        // 处理文件选择（多选文件）
+        function handleFileSelect(e) {
+            const files = Array.from(e.target.files);
+            console.log(`选择了 ${files.length} 个文件`);
+            processFiles(files, true); // 传入 true 表示是直接选择的文件
+        }
+
+        // 处理拖拽的文件
+        async function handleDroppedItems(items) {
+            console.log(`处理 ${items.length} 个拖拽项目`);
+            const files = [];
+            
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i];
+                if (item.kind === 'file') {
+                    const entry = item.webkitGetAsEntry();
+                    if (entry) {
+                        if (entry.isFile) {
+                            // 单个文件
+                            const file = await new Promise(resolve => entry.file(resolve));
+                            file.fullPath = file.name;
+                            files.push(file);
+                        } else if (entry.isDirectory) {
+                            // 文件夹
+                            await traverseFileTree(entry, '', files);
+                        }
+                    } else {
+                        // 降级处理：直接获取文件
+                        const file = item.getAsFile();
+                        if (file) {
+                            files.push(file);
+                        }
+                    }
+                }
+            }
+            
+            console.log(`共收集到 ${files.length} 个文件`);
+            
+            // 判断是否是文件夹结构
+            const hasDirectory = files.some(f => f.fullPath && f.fullPath.includes('/'));
+            processFiles(files, !hasDirectory); // 如果没有目录结构，视为直接拖拽
+        }
+
+        // 递归遍历文件树
+        async function traverseFileTree(item, path, files) {
+            if (item.isFile) {
+                const file = await new Promise(resolve => item.file(resolve));
+                file.fullPath = path + file.name;
+                files.push(file);
+            } else if (item.isDirectory && document.getElementById('recursiveCheck').checked) {
+                const dirReader = item.createReader();
+                const entries = await new Promise(resolve => dirReader.readEntries(resolve));
+                for (let entry of entries) {
+                    await traverseFileTree(entry, path + item.name + '/', files);
+                }
+            }
+        }
+
+        // 处理文件列表
+        function processFiles(files, isDirectSelection = false) {
+            // 过滤图片文件
+            const imageFiles = files.filter(f => 
+                /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(f.name)
+            );
+
+            if (imageFiles.length === 0) {
+                alert('未找到图片文件');
+                return;
+            }
+
+            console.log(`处理 ${imageFiles.length} 个图片文件`);
+
+            // 按文件名排序
+            imageFiles.sort((a, b) => {
+                const pathA = a.webkitRelativePath || a.fullPath || a.name;
+                const pathB = b.webkitRelativePath || b.fullPath || b.name;
+                return pathA.localeCompare(pathB, 'zh-CN');
+            });
+
+            // 按文件夹分组
+            filesByFolder.clear();
+            imageFiles.forEach(file => {
+                let folderName;
+                
+                if (isDirectSelection) {
+                    // 直接选择的文件，使用选中的相册名称或"根目录"
+                    const selectedAlbumId = albumSelect.value;
+                    if (selectedAlbumId) {
+                        const selectedAlbum = albums.find(a => a.id == selectedAlbumId);
+                        folderName = selectedAlbum ? selectedAlbum.name : '根目录';
+                    } else {
+                        folderName = '根目录';
+                    }
+                } else {
+                    // 文件夹选择，使用文件夹名称
+                    const path = file.webkitRelativePath || file.fullPath || file.name;
+                    const parts = path.split('/');
+                    folderName = parts.length > 1 ? parts[0] : '根目录';
+                }
+                
+                if (!filesByFolder.has(folderName)) {
+                    filesByFolder.set(folderName, []);
+                }
+                filesByFolder.get(folderName).push({
+                    file: file,
+                    path: file.webkitRelativePath || file.fullPath || file.name,
+                    status: 'pending',
+                    retries: 0
+                });
+            });
+
+            allFiles = imageFiles;
+            renderFileTree();
+            fileList.classList.add('active');
+            document.getElementById('fileCount').textContent = `(共 ${allFiles.length} 个文件)`;
+            
+            console.log(`文件分组完成，共 ${filesByFolder.size} 个文件夹`);
+        }
+
+        // 渲染文件树
+        function renderFileTree() {
+            let html = '';
+            for (let [folderName, files] of filesByFolder) {
+                html += `
+                    <div class="folder-item">
+                        <div class="folder-header">
+                            <i class="fas fa-folder"></i>
+                            <span>${folderName}</span>
+                            <span style="color: #7f8c8d; font-weight: normal; margin-left: auto;">
+                                (${files.length} 个文件)
+                            </span>
+                        </div>
+                        ${files.map((item, index) => `
+                            <div class="file-item" data-folder="${folderName}" data-index="${index}">
+                                <div class="file-name">
+                                    <i class="fas fa-image"></i>
+                                    <span>${item.file.name}</span>
+                                </div>
+                                <span class="file-status status-${item.status}">${getStatusText(item.status)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            fileTree.innerHTML = html;
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': '等待中',
+                'uploading': '上传中',
+                'success': '成功',
+                'skipped': '跳过',
+                'error': '失败'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 开始上传
+        async function startUpload() {
+            if (allFiles.length === 0) {
+                alert('请先选择文件夹');
+                return;
+            }
+
+            isUploading = true;
+            isPaused = false;
+            uploadedCount = 0;
+            failedCount = 0;
+            skippedCount = 0;
+            startTime = Date.now();
+
+            progressSection.classList.add('active');
+            startUploadBtn.disabled = true;
+            pauseBtn.disabled = false;
+
+            // 构建上传队列
+            uploadQueue = [];
+            for (let [folderName, files] of filesByFolder) {
+                for (let item of files) {
+                    if (item.status !== 'success') {
+                        uploadQueue.push({ folderName, item });
+                    }
+                }
+            }
+
+            document.getElementById('totalFiles').textContent = uploadQueue.length;
+            addLog('info', `开始上传，共 ${uploadQueue.length} 个文件`);
+
+            // 开始上传
+            await processUploadQueue();
+        }
+
+        // 处理上传队列
+        async function processUploadQueue() {
+            while (uploadQueue.length > 0 && isUploading && !isPaused) {
+                const { folderName, item } = uploadQueue.shift();
+                await uploadFile(folderName, item);
+                updateProgress();
+            }
+
+            if (uploadQueue.length === 0 && isUploading) {
+                completeUpload();
+            }
+        }
+
+        // 上传单个文件
+        async function uploadFile(folderName, item) {
+            item.status = 'uploading';
+            updateFileStatus(folderName, item);
+
+            const formData = new FormData();
+            formData.append('files', item.file);
+            
+            // 检查是否选择了目标相册
+            const selectedAlbumId = albumSelect.value;
+            if (selectedAlbumId) {
+                // 使用选中的相册
+                const selectedAlbum = albums.find(a => a.id == selectedAlbumId);
+                formData.append('album_name', selectedAlbum ? selectedAlbum.name : folderName);
+                formData.append('album_id', selectedAlbumId);
+            } else {
+                // 使用文件夹名称自动创建相册
+                formData.append('album_name', folderName);
+            }
+            
+            // 添加跳过重复参数
+            const skipDuplicates = document.getElementById('skipDuplicatesCheck').checked;
+            formData.append('skip_duplicates', skipDuplicates);
+
+            try {
+                console.log(`上传文件: ${item.file.name}, 大小: ${item.file.size} 字节, 相册: ${folderName}`);
+                
+                const response = await fetch('/api/upload/batch', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                console.log(`响应状态: ${response.status}`);
+                
+                // 获取响应文本
+                const responseText = await response.text();
+                console.log(`响应内容: ${responseText}`);
+                
+                // 尝试解析 JSON
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (e) {
+                    throw new Error(`服务器返回非 JSON 响应: ${responseText.substring(0, 100)}`);
+                }
+
+                if (result.success) {
+                    // 检查是否跳过
+                    if (result.data.skipped > 0) {
+                        item.status = 'skipped';
+                        skippedCount++;
+                        const albumInfo = selectedAlbumId ? `在相册 "${albumSelect.options[albumSelect.selectedIndex].text}"` : `在相册 "${folderName}"`;
+                        addLog('info', `⊘ ${item.file.name} 已存在，跳过 ${albumInfo}`);
+                    } else if (result.data.succeeded > 0) {
+                        item.status = 'success';
+                        uploadedCount++;
+                        const albumInfo = selectedAlbumId ? `到相册 "${albumSelect.options[albumSelect.selectedIndex].text}"` : `到相册 "${folderName}"`;
+                        addLog('success', `✓ ${item.file.name} 上传成功 ${albumInfo}`);
+                    } else {
+                        // 检查结果详情
+                        const firstResult = result.data.results?.[0];
+                        const errorMsg = firstResult?.error || '上传失败';
+                        throw new Error(errorMsg);
+                    }
+                } else {
+                    const errorMsg = result.error?.message || result.message || '上传失败';
+                    throw new Error(errorMsg);
+                }
+            } catch (error) {
+                console.error(`上传失败: ${item.file.name}`, error);
+                
+                item.retries++;
+                if (item.retries < MAX_RETRIES && document.getElementById('retryCheck').checked) {
+                    addLog('error', `✗ ${item.file.name} 上传失败，重试中... (${item.retries}/${MAX_RETRIES})`);
+                    addLog('error', `   错误: ${error.message}`);
+                    uploadQueue.push({ folderName, item });
+                    item.status = 'pending';
+                } else {
+                    item.status = 'error';
+                    failedCount++;
+                    addLog('error', `✗ ${item.file.name} 上传失败: ${error.message}`);
+                }
+            }
+
+            updateFileStatus(folderName, item);
+            saveProgress();
+        }
+
+        // 更新文件状态
+        function updateFileStatus(folderName, item) {
+            const files = filesByFolder.get(folderName);
+            const index = files.indexOf(item);
+            const fileElement = document.querySelector(
+                `.file-item[data-folder="${folderName}"][data-index="${index}"] .file-status`
+            );
+            if (fileElement) {
+                fileElement.className = `file-status status-${item.status}`;
+                fileElement.textContent = getStatusText(item.status);
+            }
+        }
+
+        // 更新进度
+        function updateProgress() {
+            const total = parseInt(document.getElementById('totalFiles').textContent);
+            const uploaded = uploadedCount;
+            const skipped = skippedCount;
+            const failed = failedCount;
+            const progress = total > 0 ? Math.round((uploaded + skipped + failed) / total * 100) : 0;
+
+            document.getElementById('uploadedFiles').textContent = uploaded;
+            document.getElementById('skippedFiles').textContent = skipped;
+            document.getElementById('failedFiles').textContent = failed;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressBar').textContent = progress + '%';
+
+            // 计算速度
+            if (startTime) {
+                const elapsed = (Date.now() - startTime) / 1000 / 60; // 分钟
+                const speed = elapsed > 0 ? Math.round(uploaded / elapsed) : 0;
+                document.getElementById('uploadSpeed').textContent = speed;
+            }
+        }
+
+        // 暂停/继续
+        function togglePause() {
+            isPaused = !isPaused;
+            pauseBtn.innerHTML = isPaused 
+                ? '<i class="fas fa-play"></i> 继续' 
+                : '<i class="fas fa-pause"></i> 暂停';
+            
+            if (!isPaused) {
+                addLog('info', '继续上传');
+                processUploadQueue();
+            } else {
+                addLog('info', '已暂停');
+            }
+        }
+
+        // 取消上传
+        function cancelUpload() {
+            if (confirm('确定要取消上传吗？')) {
+                isUploading = false;
+                isPaused = false;
+                uploadQueue = [];
+                addLog('info', '上传已取消');
+                startUploadBtn.disabled = false;
+                pauseBtn.disabled = true;
+            }
+        }
+
+        // 完成上传
+        function completeUpload() {
+            isUploading = false;
+            startUploadBtn.disabled = false;
+            pauseBtn.disabled = true;
+            addLog('success', `上传完成！成功: ${uploadedCount}, 失败: ${failedCount}`);
+            clearProgress();
+        }
+
+        // 清空文件列表
+        function clearFiles() {
+            if (isUploading) {
+                alert('上传进行中，无法清空');
+                return;
+            }
+            allFiles = [];
+            filesByFolder.clear();
+            uploadQueue = [];
+            fileList.classList.remove('active');
+            progressSection.classList.remove('active');
+            folderInput.value = '';
+            fileInput.value = '';
+        }
+
+        // 添加日志
+        function addLog(type, message) {
+            const logSection = document.getElementById('logSection');
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.innerHTML = `<span class="log-time">[${time}]</span> ${message}`;
+            logSection.appendChild(entry);
+            logSection.scrollTop = logSection.scrollHeight;
+        }
+
+        // 保存进度
+        function saveProgress() {
+            if (!document.getElementById('resumeCheck').checked) return;
+            
+            const progress = {
+                uploadedCount,
+                failedCount,
+                filesByFolder: Array.from(filesByFolder.entries())
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        }
+
+        // 清除进度
+        function clearProgress() {
+            localStorage.removeItem(STORAGE_KEY);
+        }
+
+        // 加载进度
+        function loadProgress() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const progress = JSON.parse(saved);
+                // 可以在这里恢复上传状态
+                console.log('找到保存的进度:', progress);
+            }
+        }
+
+        // 页面加载时检查是否有保存的进度
+        window.addEventListener('DOMContentLoaded', loadProgress);
+    </script>
+</body>
+</html>

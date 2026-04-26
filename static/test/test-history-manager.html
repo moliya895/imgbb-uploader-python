@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HistoryManager 测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 4px 12px rgba(149, 165, 166, 0.4);
+        }
+        
+        .status-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .status-box h3 {
+            color: #2c3e50;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .status-item {
+            padding: 8px 0;
+            color: #555;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .status-value {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .log-box {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .log-time {
+            color: #95a5a6;
+            margin-right: 10px;
+        }
+        
+        .log-success {
+            color: #2ecc71;
+        }
+        
+        .log-error {
+            color: #e74c3c;
+        }
+        
+        .log-info {
+            color: #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 HistoryManager 功能测试</h1>
+        <p class="subtitle">测试操作历史管理器的所有功能</p>
+        
+        <!-- 基础功能测试 -->
+        <div class="section">
+            <h2>1. 基础功能测试</h2>
+            <div class="button-group">
+                <button class="btn" onclick="testRecordAction()">记录操作</button>
+                <button class="btn btn-secondary" onclick="testUndo()">撤销 (Ctrl+Z)</button>
+                <button class="btn btn-secondary" onclick="testRedo()">重做 (Ctrl+Y)</button>
+                <button class="btn btn-secondary" onclick="testClear()">清空历史</button>
+            </div>
+            <div class="status-box">
+                <h3>历史状态</h3>
+                <div class="status-item">
+                    <span>撤销栈：</span>
+                    <span class="status-value" id="undoCount">0</span>
+                </div>
+                <div class="status-item">
+                    <span>重做栈：</span>
+                    <span class="status-value" id="redoCount">0</span>
+                </div>
+                <div class="status-item">
+                    <span>可撤销：</span>
+                    <span class="status-value" id="canUndo">否</span>
+                </div>
+                <div class="status-item">
+                    <span>可重做：</span>
+                    <span class="status-value" id="canRedo">否</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 操作类型测试 -->
+        <div class="section">
+            <h2>2. 操作类型测试</h2>
+            <div class="button-group">
+                <button class="btn" onclick="testDeleteImage()">删除图片</button>
+                <button class="btn" onclick="testRenameImage()">重命名图片</button>
+                <button class="btn" onclick="testUpdateDescription()">修改描述</button>
+                <button class="btn" onclick="testUpdateTags()">修改标签</button>
+            </div>
+        </div>
+        
+        <!-- 栈大小限制测试 -->
+        <div class="section">
+            <h2>3. 栈大小限制测试</h2>
+            <div class="button-group">
+                <button class="btn" onclick="testMaxHistorySize()">测试最大历史记录数 (50)</button>
+                <button class="btn btn-secondary" onclick="testBatchOperations()">批量操作 (100 条)</button>
+            </div>
+        </div>
+        
+        <!-- 重做栈清理测试 -->
+        <div class="section">
+            <h2>4. 重做栈清理测试</h2>
+            <div class="button-group">
+                <button class="btn" onclick="testRedoStackClear()">测试重做栈清理</button>
+            </div>
+        </div>
+        
+        <!-- 日志输出 -->
+        <div class="section">
+            <h2>操作日志</h2>
+            <div class="log-box" id="logBox">
+                <div class="log-entry">
+                    <span class="log-time">[00:00:00]</span>
+                    <span class="log-info">等待测试...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 引入 HistoryManager -->
+    <script src="/static/js/history-manager.js"></script>
+    
+    <script>
+        // 全局变量
+        let historyManager = null;
+        let testCounter = 0;
+        
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            historyManager = new HistoryManager(50);
+            
+            // 监听历史变化
+            historyManager.on('change', updateStatus);
+            
+            // 注册键盘快捷键
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'z') {
+                    e.preventDefault();
+                    testUndo();
+                } else if (e.ctrlKey && (e.key === 'y' || (e.shiftKey && e.key === 'Z'))) {
+                    e.preventDefault();
+                    testRedo();
+                }
+            });
+            
+            log('HistoryManager 已初始化', 'success');
+            updateStatus();
+        });
+        
+        // 更新状态显示
+        function updateStatus() {
+            const state = historyManager.getState();
+            document.getElementById('undoCount').textContent = state.undoCount;
+            document.getElementById('redoCount').textContent = state.redoCount;
+            document.getElementById('canUndo').textContent = state.canUndo ? '是' : '否';
+            document.getElementById('canRedo').textContent = state.canRedo ? '是' : '否';
+        }
+        
+        // 日志输出
+        function log(message, type = 'info') {
+            const logBox = document.getElementById('logBox');
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-time">[${time}]</span>
+                <span class="log-${type}">${message}</span>
+            `;
+            logBox.appendChild(entry);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+        
+        // 测试函数
+        function testRecordAction() {
+            testCounter++;
+            historyManager.recordAction({
+                type: ACTION_TYPES.UPDATE_DESCRIPTION,
+                data: {
+                    imageId: `test-${testCounter}`,
+                    oldValue: `旧描述 ${testCounter}`,
+                    newValue: `新描述 ${testCounter}`
+                }
+            });
+            log(`✅ 已记录操作 #${testCounter}`, 'success');
+        }
+        
+        function testUndo() {
+            const action = historyManager.undo();
+            if (action) {
+                log(`↩️ 撤销操作: ${action.type} (ID: ${action.data.imageId})`, 'success');
+            } else {
+                log('⚠️ 没有可撤销的操作', 'error');
+            }
+        }
+        
+        function testRedo() {
+            const action = historyManager.redo();
+            if (action) {
+                log(`↪️ 重做操作: ${action.type} (ID: ${action.data.imageId})`, 'success');
+            } else {
+                log('⚠️ 没有可重做的操作', 'error');
+            }
+        }
+        
+        function testClear() {
+            historyManager.clear();
+            log('🗑️ 已清空所有历史记录', 'info');
+        }
+        
+        function testDeleteImage() {
+            testCounter++;
+            historyManager.recordAction({
+                type: ACTION_TYPES.DELETE_IMAGE,
+                data: {
+                    imageId: `img-${testCounter}`,
+                    oldValue: { url: 'test.jpg', name: 'test.jpg' },
+                    position: testCounter
+                }
+            });
+            log(`🗑️ 记录删除图片操作 #${testCounter}`, 'success');
+        }
+        
+        function testRenameImage() {
+            testCounter++;
+            historyManager.recordAction({
+                type: ACTION_TYPES.RENAME_IMAGE,
+                data: {
+                    imageId: `img-${testCounter}`,
+                    oldValue: `old-name-${testCounter}.jpg`,
+                    newValue: `new-name-${testCounter}.jpg`
+                }
+            });
+            log(`✏️ 记录重命名图片操作 #${testCounter}`, 'success');
+        }
+        
+        function testUpdateDescription() {
+            testCounter++;
+            historyManager.recordAction({
+                type: ACTION_TYPES.UPDATE_DESCRIPTION,
+                data: {
+                    imageId: `img-${testCounter}`,
+                    oldValue: `旧描述 ${testCounter}`,
+                    newValue: `新描述 ${testCounter}`
+                }
+            });
+            log(`📝 记录修改描述操作 #${testCounter}`, 'success');
+        }
+        
+        function testUpdateTags() {
+            testCounter++;
+            historyManager.recordAction({
+                type: ACTION_TYPES.UPDATE_TAGS,
+                data: {
+                    imageId: `img-${testCounter}`,
+                    oldValue: ['tag1', 'tag2'],
+                    newValue: ['tag1', 'tag2', 'tag3']
+                }
+            });
+            log(`🏷️ 记录修改标签操作 #${testCounter}`, 'success');
+        }
+        
+        function testMaxHistorySize() {
+            log('🧪 开始测试最大历史记录数...', 'info');
+            const initialCount = historyManager.undoStack.length;
+            
+            // 记录 60 条操作（超过最大值 50）
+            for (let i = 0; i < 60; i++) {
+                historyManager.recordAction({
+                    type: ACTION_TYPES.UPDATE_DESCRIPTION,
+                    data: {
+                        imageId: `test-${i}`,
+                        oldValue: `old-${i}`,
+                        newValue: `new-${i}`
+                    }
+                });
+            }
+            
+            const finalCount = historyManager.undoStack.length;
+            
+            if (finalCount === 50) {
+                log(`✅ 测试通过：历史记录数限制为 50 条`, 'success');
+            } else {
+                log(`❌ 测试失败：期望 50 条，实际 ${finalCount} 条`, 'error');
+            }
+        }
+        
+        function testBatchOperations() {
+            log('🧪 开始批量操作测试 (100 条)...', 'info');
+            
+            for (let i = 0; i < 100; i++) {
+                historyManager.recordAction({
+                    type: ACTION_TYPES.UPDATE_DESCRIPTION,
+                    data: {
+                        imageId: `batch-${i}`,
+                        oldValue: `old-${i}`,
+                        newValue: `new-${i}`
+                    }
+                });
+            }
+            
+            const state = historyManager.getState();
+            log(`✅ 批量操作完成：撤销栈 ${state.undoCount} 条`, 'success');
+        }
+        
+        function testRedoStackClear() {
+            log('🧪 开始测试重做栈清理...', 'info');
+            
+            // 1. 记录 3 条操作
+            for (let i = 0; i < 3; i++) {
+                historyManager.recordAction({
+                    type: ACTION_TYPES.UPDATE_DESCRIPTION,
+                    data: {
+                        imageId: `test-${i}`,
+                        oldValue: `old-${i}`,
+                        newValue: `new-${i}`
+                    }
+                });
+            }
+            log('📝 已记录 3 条操作', 'info');
+            
+            // 2. 撤销 2 次
+            historyManager.undo();
+            historyManager.undo();
+            log('↩️ 已撤销 2 次', 'info');
+            
+            const beforeState = historyManager.getState();
+            log(`📊 撤销前：重做栈 ${beforeState.redoCount} 条`, 'info');
+            
+            // 3. 记录新操作
+            historyManager.recordAction({
+                type: ACTION_TYPES.UPDATE_DESCRIPTION,
+                data: {
+                    imageId: 'new-action',
+                    oldValue: 'old',
+                    newValue: 'new'
+                }
+            });
+            log('📝 已记录新操作', 'info');
+            
+            // 4. 检查重做栈是否被清空
+            const afterState = historyManager.getState();
+            
+            if (afterState.redoCount === 0) {
+                log(`✅ 测试通过：重做栈已清空`, 'success');
+            } else {
+                log(`❌ 测试失败：重做栈应为 0，实际 ${afterState.redoCount}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

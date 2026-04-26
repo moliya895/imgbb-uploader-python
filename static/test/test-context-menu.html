@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>右键菜单测试</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        body {
+            padding: 2rem;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-album-list {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        .test-album-item {
+            padding: 1rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .test-album-item:hover {
+            background-color: #f5f5f5;
+        }
+        .instructions {
+            background: #e3f2fd;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 2rem;
+        }
+        .instructions h3 {
+            margin-top: 0;
+            color: #1976D2;
+        }
+        .instructions ul {
+            margin: 0.5rem 0;
+            padding-left: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>右键菜单功能测试</h1>
+        
+        <div class="instructions">
+            <h3>📋 测试说明</h3>
+            <ul>
+                <li>在下方的相册上<strong>右键点击</strong>，会弹出自定义菜单</li>
+                <li>菜单包含：打开相册、重命名、删除相册</li>
+                <li>菜单底部显示相册的详细信息</li>
+                <li>点击其他地方可以关闭菜单</li>
+                <li>菜单会自动调整位置，防止超出屏幕</li>
+            </ul>
+        </div>
+
+        <h2>测试相册列表</h2>
+        <div id="album-list" class="test-album-list">
+            <div class="test-album-item album-item" data-album-id="1">
+                <div class="album-name">测试相册 1</div>
+                <div class="album-count">10 张图片</div>
+            </div>
+            <div class="test-album-item album-item" data-album-id="2">
+                <div class="album-name">测试相册 2</div>
+                <div class="album-count">25 张图片</div>
+            </div>
+            <div class="test-album-item album-item" data-album-id="3">
+                <div class="album-name">测试相册 3</div>
+                <div class="album-count">5 张图片</div>
+            </div>
+            <div class="test-album-item album-item" data-album-id="4">
+                <div class="album-name">测试相册 4 - 长名称测试相册名称很长的情况</div>
+                <div class="album-count">100 张图片</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem; padding: 1rem; background: #fff3cd; border-radius: 4px;">
+            <h3>💡 提示</h3>
+            <p>右键菜单的位置会根据鼠标位置自动调整，确保不会超出屏幕边界。</p>
+            <p>尝试在屏幕边缘右键点击相册，观察菜单位置的变化。</p>
+        </div>
+    </div>
+
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/album-manager.js"></script>
+    <script>
+        // 模拟相册数据
+        const mockAlbums = [
+            { id: 1, name: '测试相册 1', image_count: 10 },
+            { id: 2, name: '测试相册 2', image_count: 25 },
+            { id: 3, name: '测试相册 3', image_count: 5 },
+            { id: 4, name: '测试相册 4 - 长名称测试相册名称很长的情况', image_count: 100 }
+        ];
+
+        // 初始化相册管理器
+        const apiClient = new APIClient();
+        const albumManager = new AlbumManager(apiClient);
+        albumManager.albums = mockAlbums;
+
+        // 绑定右键菜单
+        albumManager.bindContextMenu();
+
+        // 重写操作方法，显示提示而不是实际操作
+        albumManager.selectAlbum = function(albumId) {
+            const album = this.albums.find(a => a.id === albumId);
+            alert(`打开相册：${album.name}`);
+        };
+
+        albumManager.renameAlbum = function(albumId, currentName) {
+            const newName = prompt('请输入新的相册名称:', currentName);
+            if (newName && newName.trim() !== '' && newName !== currentName) {
+                alert(`重命名相册：${currentName} → ${newName}`);
+            }
+        };
+
+        albumManager.deleteAlbum = async function(albumId, albumName) {
+            const album = this.albums.find(a => a.id === albumId);
+            const confirmed = await this.showDeleteConfirmDialog(albumName, album.image_count);
+            if (confirmed) {
+                alert(`删除相册：${albumName}（${album.image_count} 张图片）`);
+            }
+        };
+
+        // 添加日志
+        console.log('右键菜单测试页面已加载');
+        console.log('模拟相册数据:', mockAlbums);
+    </script>
+</body>
+</html>

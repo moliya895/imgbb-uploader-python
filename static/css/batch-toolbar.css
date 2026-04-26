@@ -1,0 +1,273 @@
+/**
+ * 批量操作工具栏样式
+ * 
+ * 包含工具栏布局、按钮样式、动画效果等
+ */
+
+/* ==================== 批量操作工具栏 ==================== */
+.batch-toolbar {
+    position: fixed;
+    top: 60px; /* 在 header 下方 */
+    left: 0;
+    right: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 900;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* 工具栏内容容器 */
+.batch-toolbar-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+/* 左侧区域 - 选中计数 */
+.batch-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.selected-count {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* 右侧区域 - 操作按钮 */
+.batch-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* 工具栏按钮基础样式 */
+.batch-toolbar-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.batch-toolbar-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.batch-toolbar-btn:active {
+    transform: translateY(0);
+}
+
+.batch-toolbar-btn i {
+    font-size: 14px;
+}
+
+/* 主要操作按钮（复制、移动） */
+.batch-toolbar-btn-primary {
+    background: rgba(255, 255, 255, 0.95);
+    color: #667eea;
+}
+
+.batch-toolbar-btn-primary:hover {
+    background: #fff;
+    color: #5568d3;
+}
+
+/* 危险操作按钮（删除） */
+.batch-toolbar-btn-danger {
+    background: #dc2626;
+    color: #fff;
+}
+
+.batch-toolbar-btn-danger:hover {
+    background: #b91c1c;
+}
+
+/* 禁用状态 */
+.batch-toolbar-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.batch-toolbar-btn:disabled:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* ==================== 工具栏显示/隐藏动画 ==================== */
+.batch-toolbar[style*="display: none"] {
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+}
+
+/* ==================== 响应式设计 ==================== */
+@media (max-width: 1024px) {
+    .batch-toolbar-content {
+        padding: 10px 16px;
+    }
+    
+    .batch-toolbar-btn {
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+    
+    .selected-count {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 768px) {
+    .batch-toolbar {
+        top: 56px; /* 移动端 header 高度 */
+    }
+    
+    .batch-toolbar-content {
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px;
+    }
+    
+    .batch-toolbar-left,
+    .batch-toolbar-right {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .batch-toolbar-right {
+        gap: 6px;
+    }
+    
+    .batch-toolbar-btn {
+        flex: 1;
+        min-width: 0;
+        justify-content: center;
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+    
+    .batch-toolbar-btn span {
+        display: none; /* 移动端隐藏文字，只显示图标 */
+    }
+    
+    .selected-count {
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .batch-toolbar-btn {
+        padding: 6px 8px;
+    }
+    
+    .batch-toolbar-btn i {
+        font-size: 16px;
+    }
+}
+
+/* ==================== 暗夜模式支持 ==================== */
+body.dark-mode .batch-toolbar {
+    background: linear-gradient(135deg, #1e3a8a 0%, #4c1d95 100%);
+}
+
+body.dark-mode .batch-toolbar-btn {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+body.dark-mode .batch-toolbar-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+body.dark-mode .batch-toolbar-btn-primary {
+    background: rgba(255, 255, 255, 0.9);
+    color: #1e3a8a;
+}
+
+body.dark-mode .batch-toolbar-btn-primary:hover {
+    background: #fff;
+    color: #1e40af;
+}
+
+body.dark-mode .batch-toolbar-btn-danger {
+    background: #991b1b;
+}
+
+body.dark-mode .batch-toolbar-btn-danger:hover {
+    background: #7f1d1d;
+}
+
+/* ==================== 打印样式 ==================== */
+@media print {
+    .batch-toolbar {
+        display: none !important;
+    }
+}
+
+/* ==================== 辅助功能 ==================== */
+.batch-toolbar-btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* 高对比度模式 */
+@media (prefers-contrast: high) {
+    .batch-toolbar {
+        background: #000;
+        border-bottom: 2px solid #fff;
+    }
+    
+    .batch-toolbar-btn {
+        border: 2px solid #fff;
+    }
+}
+
+/* 减少动画模式 */
+@media (prefers-reduced-motion: reduce) {
+    .batch-toolbar,
+    .batch-toolbar-btn {
+        animation: none;
+        transition: none;
+    }
+}

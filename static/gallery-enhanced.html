@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImgBB 相册 - 增强版</title>
+    
+    <!-- 样式文件 -->
+    <link rel="stylesheet" href="/static/css/gallery-viewer.css">
+    <link rel="stylesheet" href="/static/css/modal-viewer.css">
+    <link rel="stylesheet" href="/static/css/selection-toolbar.css">
+    <link rel="stylesheet" href="/static/css/toast.css">
+    
+    <style>
+        /* 收藏按钮样式 */
+        .favorite-btn {
+            background: none;
+            border: none;
+            color: #7f8c8d;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.25rem;
+            transition: all 0.3s;
+        }
+        
+        .favorite-btn:hover {
+            color: #e74c3c;
+            transform: scale(1.2);
+        }
+        
+        .favorite-btn.favorited {
+            color: #e74c3c;
+        }
+        
+        /* 全部相册按钮 */
+        .all-albums-btn, .favorites-btn {
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            background: #f8f9fa;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .all-albums-btn:hover, .favorites-btn:hover {
+            background: #e9ecef;
+            transform: translateX(4px);
+        }
+        
+        .all-albums-btn.active, .favorites-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+        
+        /* 搜索建议 */
+        .search-suggestions {
+            display: none;
+        }
+        
+        .search-suggestions.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <div class="header">
+        <div class="logo">
+            📷 ImgBB 相册管理器
+        </div>
+        <div class="stats">
+            <span id="total-images">加载中...</span>
+            <button id="toggle-selection-mode-btn" class="settings-btn" title="切换选择模式">
+                ☑️
+            </button>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <h2>🔍 搜索</h2>
+            <div class="search-container">
+                <input type="text" 
+                       id="search-input" 
+                       class="search-input" 
+                       placeholder="搜索图片...">
+                <div id="search-suggestions" class="search-suggestions"></div>
+            </div>
+            
+            <h2 style="margin-top: 1.5rem;">📁 相册</h2>
+            
+            <!-- 全部相册按钮 -->
+            <div id="all-albums-btn" class="all-albums-btn active">
+                📚 全部相册
+            </div>
+            
+            <!-- 收藏按钮 -->
+            <div id="favorites-btn" class="favorites-btn">
+                ♥ 我的收藏
+            </div>
+            
+            <!-- 相册列表 -->
+            <div id="album-list"></div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 画廊网格 -->
+            <div id="gallery-grid" class="gallery-grid"></div>
+        </div>
+    </div>
+
+    <!-- 选择模式指示器 -->
+    <div id="selection-mode-indicator" class="selection-mode-indicator hidden">
+        ☑️ 选择模式已启用
+    </div>
+
+    <!-- 多选工具栏 -->
+    <div id="selection-toolbar" class="selection-toolbar hidden">
+        <div class="selection-count">
+            已选中 <span id="selection-count" class="count">0</span> 张
+        </div>
+        
+        <div class="toolbar-divider"></div>
+        
+        <button id="select-all-btn" class="toolbar-btn secondary">
+            ☑️ 全选
+        </button>
+        
+        <button id="deselect-all-btn" class="toolbar-btn secondary">
+            ☐ 取消全选
+        </button>
+        
+        <div class="toolbar-divider"></div>
+        
+        <button id="favorite-selected-btn" class="toolbar-btn primary">
+            ♥ 收藏
+        </button>
+        
+        <button id="delete-selected-btn" class="toolbar-btn danger">
+            🗑️ 删除
+        </button>
+    </div>
+
+    <!-- 模态查看器（由 ModalViewer 创建） -->
+
+    <!-- JavaScript 文件 -->
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/favorite-manager.js" type="module"></script>
+    <script src="/static/js/selection-manager.js"></script>
+    <script src="/static/js/search-manager.js"></script>
+    <script src="/static/js/high-performance-viewer.js"></script>
+    <script src="/static/js/modal-viewer.js"></script>
+    <script src="/static/js/gallery-core.js"></script>
+    
+    <!-- 主应用 -->
+    <script type="module">
+        import FavoriteManager from '/static/js/favorite-manager.js';
+        
+        // 将 FavoriteManager 暴露到全局
+        window.FavoriteManager = FavoriteManager;
+        
+        // 加载主应用
+        const script = document.createElement('script');
+        script.src = '/static/js/gallery-app-enhanced.js';
+        document.body.appendChild(script);
+    </script>
+</body>
+</html>

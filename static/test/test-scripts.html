@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>脚本加载测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-item {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>JavaScript 脚本加载测试</h1>
+    <div id="test-results"></div>
+
+    <!-- 加载脚本 -->
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/album-manager.js"></script>
+    <script src="/static/js/image-manager.js"></script>
+    <script src="/static/js/upload-manager.js"></script>
+
+    <script>
+        const results = [];
+
+        function addResult(name, success, message = '') {
+            results.push({ name, success, message });
+        }
+
+        // 测试 APIClient
+        try {
+            if (typeof APIClient !== 'undefined') {
+                const client = new APIClient();
+                addResult('APIClient', true, '类定义正确，实例创建成功');
+            } else {
+                addResult('APIClient', false, '类未定义');
+            }
+        } catch (error) {
+            addResult('APIClient', false, error.message);
+        }
+
+        // 测试 apiClient 实例
+        try {
+            if (typeof apiClient !== 'undefined') {
+                addResult('apiClient 实例', true, '全局实例存在');
+            } else {
+                addResult('apiClient 实例', false, '全局实例不存在');
+            }
+        } catch (error) {
+            addResult('apiClient 实例', false, error.message);
+        }
+
+        // 测试 AlbumManager
+        try {
+            if (typeof AlbumManager !== 'undefined') {
+                const manager = new AlbumManager(apiClient);
+                if (typeof manager.init === 'function') {
+                    addResult('AlbumManager', true, '类定义正确，init 方法存在');
+                } else {
+                    addResult('AlbumManager', false, 'init 方法不存在');
+                }
+            } else {
+                addResult('AlbumManager', false, '类未定义');
+            }
+        } catch (error) {
+            addResult('AlbumManager', false, error.message);
+        }
+
+        // 测试 ImageManager
+        try {
+            if (typeof ImageManager !== 'undefined') {
+                const manager = new ImageManager(apiClient);
+                if (typeof manager.init === 'function') {
+                    addResult('ImageManager', true, '类定义正确，init 方法存在');
+                } else {
+                    addResult('ImageManager', false, 'init 方法不存在');
+                }
+            } else {
+                addResult('ImageManager', false, '类未定义');
+            }
+        } catch (error) {
+            addResult('ImageManager', false, error.message);
+        }
+
+        // 测试 UploadManager
+        try {
+            if (typeof UploadManager !== 'undefined') {
+                const manager = new UploadManager(apiClient);
+                if (typeof manager.init === 'function') {
+                    addResult('UploadManager', true, '类定义正确，init 方法存在');
+                } else {
+                    addResult('UploadManager', false, 'init 方法不存在');
+                }
+            } else {
+                addResult('UploadManager', false, '类未定义');
+            }
+        } catch (error) {
+            addResult('UploadManager', false, error.message);
+        }
+
+        // 渲染结果
+        const container = document.getElementById('test-results');
+        container.innerHTML = results.map(result => `
+            <div class="test-item ${result.success ? 'success' : 'error'}">
+                <strong>${result.success ? '✅' : '❌'} ${result.name}</strong>
+                ${result.message ? `<br><small>${result.message}</small>` : ''}
+            </div>
+        `).join('');
+
+        // 显示总结
+        const successCount = results.filter(r => r.success).length;
+        const totalCount = results.length;
+        
+        container.innerHTML += `
+            <div class="test-item ${successCount === totalCount ? 'success' : 'error'}">
+                <strong>测试结果: ${successCount}/${totalCount} 通过</strong>
+            </div>
+        `;
+
+        // 如果全部通过，显示下一步
+        if (successCount === totalCount) {
+            container.innerHTML += `
+                <div class="test-item success">
+                    <strong>✅ 所有脚本加载正常！</strong>
+                    <br><br>
+                    <a href="/static/index.html">返回主页面</a>
+                </div>
+            `;
+        } else {
+            container.innerHTML += `
+                <div class="test-item error">
+                    <strong>❌ 部分脚本加载失败</strong>
+                    <br><br>
+                    <strong>解决方案：</strong>
+                    <ol>
+                        <li>清除浏览器缓存（Ctrl + Shift + Delete）</li>
+                        <li>强制刷新页面（Ctrl + F5）</li>
+                        <li>重启 Docker 服务：<code>docker-restart.bat</code></li>
+                        <li>检查浏览器控制台（F12）查看详细错误</li>
+                    </ol>
+                </div>
+            `;
+        }
+
+        // 在控制台输出详细信息
+        console.log('脚本加载测试结果:', results);
+    </script>
+</body>
+</html>

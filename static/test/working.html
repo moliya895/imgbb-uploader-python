@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImgBB Gallery - 工作版本</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <h1 class="logo">📷 ImgBB Gallery</h1>
+        </div>
+        <div class="header-right">
+            <div class="stats" id="stats-info">
+                <span id="stats-albums">0 个相册</span>
+                <span id="stats-images">0 张图片</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>相册列表</h2>
+                <button id="create-album-btn" class="btn-icon" title="创建相册">➕</button>
+            </div>
+            <div class="album-list" id="album-list">
+                <div class="loading-state">加载中...</div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <section class="upload-section">
+                <h2>上传图片</h2>
+                <div class="upload-form">
+                    <div class="form-group">
+                        <label>相册名称:</label>
+                        <input type="text" id="album-name-input" class="input" placeholder="输入相册名称">
+                    </div>
+                    <div class="form-group">
+                        <button class="btn-primary" onclick="selectFiles()">选择文件</button>
+                        <input type="file" id="file-input" multiple accept="image/*" style="display: none;">
+                    </div>
+                    <div id="file-list" class="file-list">
+                        <div class="empty-state">未选择文件</div>
+                    </div>
+                    <button id="upload-btn" class="btn-primary" onclick="uploadFiles()" disabled>开始上传</button>
+                </div>
+            </section>
+
+            <section class="gallery-section">
+                <h2>图片列表</h2>
+                <div id="image-grid" class="image-grid">
+                    <div class="empty-state">请选择相册查看图片</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // 全局变量
+        let selectedFiles = [];
+        let albums = [];
+        let currentAlbumId = null;
+        let allImages = [];
+        let currentPage = 1;
+        const pageSize = 20; // 每页显示20张图片
+
+        // 选择文件
+        function selectFiles() {
+            document.getElementById('file-input').click();
+        }
+
+        // 文件选择事件
+        document.getElementById('file-input').addEventListener('change', (e) => {
+            selectedFiles = Array.from(e.target.files);
+            renderFileList();
+            document.getElementById('upload-btn').disabled = selectedFiles.length === 0;
+        });
+
+        // 渲染文件列表
+        function renderFileList() {
+            const container = document.getElementById('file-list');
+            if (selectedFiles.length === 0) {
+                container.innerHTML = '<div class="empty-state">未选择文件</div>';
+                return;
+            }
+            container.innerHTML = selectedFiles.map((file, i) => `
+                <div class="file-item">
+                    <span>${file.name}</span>
+                    <span>${(file.size / 1024).toFixed(1)} KB</span>
+                </div>
+            `).join('');
+        }
+
+        // 上传文件
+        async function uploadFiles() {
+            const albumName = document.getElementById('album-name-input').value.trim();
+            if (!albumName) {
+                alert('请输入相册名称');
+                return;
+            }
+            if (selectedFiles.length === 0) {
+                alert('请选择文件');
+                return;
+            }
+
+            const formData = new FormData();
+            selectedFiles.forEach(file => formData.append('files', file));
+            formData.append('album_name', albumName);
+
+            try {
+                const response = await fetch('/api/upload/batch', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                alert(`上传完成！成功: ${result.data.succeeded} 个`);
+                selectedFiles = [];
+                renderFileList();
+                loadAlbums();
+            } catch (error) {
+                alert('上传失败: ' + error.message);
+            }
+        }
+
+        // 加载相册列表
+        async function loadAlbums() {
+            try {
+                const response = await fetch('/api/albums');
+                const data = await response.json();
+                albums = data.data || [];
+                renderAlbums();
+                loadStats();
+            } catch (error) {
+                console.error('加载相册失败:', error);
+            }
+        }
+
+        // 渲染相册列表
+        function renderAlbums() {
+            const container = document.getElementById('album-list');
+            if (albums.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无相册</div>';
+                return;
+            }
+            container.innerHTML = albums.map(album => `
+                <div class="album-item ${album.id === currentAlbumId ? 'active' : ''}" 
+                     onclick="selectAlbum(${album.id})">
+                    <div class="album-name">${album.name}</div>
+                    <div class="album-count">${album.image_count} 张图片</div>
+                </div>
+            `).join('');
+        }
+
+        // 选择相册
+        async function selectAlbum(albumId) {
+            currentAlbumId = albumId;
+            currentPage = 1;
+            renderAlbums();
+            await loadImages(albumId);
+        }
+
+        // 加载图片（分页）
+        async function loadImages(albumId) {
+            try {
+                const response = await fetch(`/api/images?album_id=${albumId}&page=${currentPage}&page_size=${pageSize}`);
+                const data = await response.json();
+                allImages = data.data || [];
+                const total = data.total || 0;
+                renderImages(allImages, total);
+            } catch (error) {
+                console.error('加载图片失败:', error);
+            }
+        }
+
+        // 渲染图片（优化版）
+        function renderImages(images, total) {
+            const container = document.getElementById('image-grid');
+            if (images.length === 0) {
+                container.innerHTML = '<div class="empty-state">该相册暂无图片</div>';
+                return;
+            }
+
+            // 分页信息
+            const start = (currentPage - 1) * pageSize + 1;
+            const end = Math.min(start + images.length - 1, total);
+            const totalPages = Math.ceil(total / pageSize);
+
+            let html = `
+                <div style="grid-column: 1 / -1; padding: 1rem; background: #f0f0f0; border-radius: 8px; margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>显示 ${start}-${end} / 共 ${total} 张图片（第 ${currentPage}/${totalPages} 页）</span>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button onclick="prevPage()" ${currentPage === 1 ? 'disabled' : ''} class="btn-secondary" style="padding: 0.5rem 1rem;">上一页</button>
+                            <button onclick="nextPage()" ${currentPage >= totalPages ? 'disabled' : ''} class="btn-secondary" style="padding: 0.5rem 1rem;">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            html += images.map(img => `
+                <div class="image-card">
+                    <div class="image-wrapper">
+                        <img src="${img.url}" alt="${img.file_name}" loading="lazy">
+                    </div>
+                    <div class="image-info">
+                        <div class="image-name" title="${img.file_name}">${img.file_name}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        // 上一页
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                loadImages(currentAlbumId);
+            }
+        }
+
+        // 下一页
+        function nextPage() {
+            currentPage++;
+            loadImages(currentAlbumId);
+        }
+
+        // 加载统计信息
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                document.getElementById('stats-albums').textContent = `${data.data.total_albums} 个相册`;
+                document.getElementById('stats-images').textContent = `${data.data.total_images} 张图片`;
+            } catch (error) {
+                console.error('加载统计失败:', error);
+            }
+        }
+
+        // 创建相册
+        document.getElementById('create-album-btn').addEventListener('click', async () => {
+            const name = prompt('请输入相册名称:');
+            if (name && name.trim()) {
+                try {
+                    await fetch('/api/albums', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name: name.trim() })
+                    });
+                    alert('相册创建成功');
+                    loadAlbums();
+                } catch (error) {
+                    alert('创建失败: ' + error.message);
+                }
+            }
+        });
+
+        // 页面加载时初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('页面加载完成，开始初始化...');
+            loadAlbums();
+        });
+    </script>
+</body>
+</html>

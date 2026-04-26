@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>上传功能测试</title>
+</head>
+<body>
+    <h1>上传功能测试</h1>
+    
+    <button id="select-files-btn">选择文件</button>
+    <input type="file" id="file-input" multiple accept="image/*" style="display: none;">
+    
+    <div id="result"></div>
+
+    <script>
+        const result = document.getElementById('result');
+        const fileInput = document.getElementById('file-input');
+        const selectBtn = document.getElementById('select-files-btn');
+
+        result.innerHTML = '<p>初始化...</p>';
+
+        // 测试按钮是否存在
+        result.innerHTML += `<p>选择文件按钮: ${selectBtn ? '✅ 存在' : '❌ 不存在'}</p>`;
+        result.innerHTML += `<p>文件输入元素: ${fileInput ? '✅ 存在' : '❌ 不存在'}</p>`;
+
+        // 绑定点击事件
+        if (selectBtn && fileInput) {
+            selectBtn.addEventListener('click', () => {
+                result.innerHTML += '<p style="color: green;">✅ 按钮点击事件触发</p>';
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                result.innerHTML += `<p style="color: blue;">✅ 文件选择事件触发，选中 ${e.target.files.length} 个文件</p>`;
+                Array.from(e.target.files).forEach(file => {
+                    result.innerHTML += `<p>- ${file.name} (${(file.size / 1024).toFixed(1)} KB)</p>`;
+                });
+            });
+
+            result.innerHTML += '<p style="color: green;">✅ 事件绑定成功</p>';
+        } else {
+            result.innerHTML += '<p style="color: red;">❌ 元素不存在，无法绑定事件</p>';
+        }
+    </script>
+</body>
+</html>

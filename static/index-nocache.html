@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImgBB Gallery - 图片相册管理系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header-left">
+            <h1 class="logo">📷 ImgBB Gallery</h1>
+        </div>
+        <div class="header-center">
+            <input type="text" id="image-search" class="search-input" placeholder="搜索图片...">
+        </div>
+        <div class="header-right">
+            <div class="stats" id="stats-info">
+                <span id="stats-albums">0 个相册</span>
+                <span id="stats-images">0 张图片</span>
+                <span id="stats-size">0 MB</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 侧边栏 - 相册列表 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>相册列表</h2>
+                <div class="sidebar-actions">
+                    <button id="create-album-btn" class="btn-icon" title="创建相册">➕</button>
+                    <button id="refresh-albums-btn" class="btn-icon" title="刷新">🔄</button>
+                </div>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="album-search" class="search-input" placeholder="搜索相册...">
+            </div>
+            <div class="album-list" id="album-list">
+                <div class="loading-state">加载中...</div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 上传区域 -->
+            <section class="upload-section">
+                <h2>上传图片</h2>
+                <div class="upload-form">
+                    <div class="form-group">
+                        <label for="album-name-input">相册名称:</label>
+                        <input type="text" id="album-name-input" class="input" placeholder="输入相册名称">
+                    </div>
+                    <div class="form-group">
+                        <div id="drop-zone" class="drop-zone">
+                            <p>拖拽图片到这里，或</p>
+                            <button id="select-files-btn" class="btn-primary">选择文件</button>
+                            <input type="file" id="file-input" multiple accept="image/*" style="display: none;">
+                            <p class="hint">支持 JPG、PNG、GIF、WebP 格式，最多 10 个文件，每个最大 32MB</p>
+                        </div>
+                    </div>
+                    <div class="file-list" id="file-list">
+                        <div class="empty-state">未选择文件</div>
+                    </div>
+                    <div class="upload-actions">
+                        <button id="upload-btn" class="btn-primary" disabled>开始上传</button>
+                        <button id="clear-files-btn" class="btn-secondary" disabled>清空</button>
+                        <button id="retry-failed-btn" class="btn-warning" style="display: none;">重试失败的上传</button>
+                    </div>
+                    <div id="upload-progress" class="upload-progress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <p>上传中，请稍候...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 图片网格区域 -->
+            <section class="gallery-section">
+                <div class="gallery-header">
+                    <h2>图片列表</h2>
+                    <div class="gallery-actions">
+                        <button id="refresh-images-btn" class="btn-icon" title="刷新">🔄</button>
+                    </div>
+                </div>
+                <div class="pagination-info" id="pagination-info">
+                    显示 0-0 / 共 0 张图片
+                </div>
+                <div class="image-grid" id="image-grid">
+                    <div class="empty-state">请选择相册查看图片</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 图片预览模态框 -->
+    <div id="image-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <img id="modal-image" src="" alt="预览图片">
+            <div class="modal-nav">
+                <button class="modal-nav-btn" onclick="prevImage()">◀ 上一张</button>
+                <button class="modal-nav-btn" onclick="nextImage()">下一张 ▶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript - 使用动态加载避免缓存 -->
+    <script>
+        // 动态加载脚本，添加时间戳避免缓存
+        const timestamp = new Date().getTime();
+        const scripts = [
+            '/static/js/api-client.js',
+            '/static/js/album-manager.js',
+            '/static/js/image-manager.js',
+            '/static/js/upload-manager.js',
+            '/static/js/app.js'
+        ];
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src + '?t=' + timestamp;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+
+        // 按顺序加载所有脚本
+        (async function() {
+            try {
+                for (const src of scripts) {
+                    await loadScript(src);
+                    console.log('✅ 已加载:', src);
+                }
+                console.log('✅ 所有脚本加载完成');
+                
+                // 等待 DOM 完全加载后再检查
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', checkInit);
+                } else {
+                    checkInit();
+                }
+                
+                function checkInit() {
+                    console.log('🔍 检查初始化状态...');
+                    console.log('uploadManager:', typeof uploadManager, uploadManager);
+                    console.log('albumManager:', typeof albumManager, albumManager);
+                    console.log('imageManager:', typeof imageManager, imageManager);
+                    
+                    // 检查按钮
+                    const btn = document.getElementById('select-files-btn');
+                    console.log('选择文件按钮:', btn);
+                    
+                    if (btn) {
+                        // 检查是否有事件监听器
+                        const listeners = getEventListeners ? getEventListeners(btn) : 'getEventListeners 不可用';
+                        console.log('按钮事件监听器:', listeners);
+                    }
+                }
+            } catch (error) {
+                console.error('❌ 脚本加载失败:', error);
+                alert('脚本加载失败，请刷新页面重试');
+            }
+        })();
+    </script>
+</body>
+</html>

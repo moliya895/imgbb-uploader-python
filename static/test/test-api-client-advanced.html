@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Client 高级功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section h2 {
+            color: #007bff;
+            margin-top: 0;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .input-group {
+            margin: 15px 0;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .result {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            color: #28a745;
+        }
+        .error {
+            color: #dc3545;
+        }
+        .info {
+            color: #17a2b8;
+        }
+    </style>
+</head>
+<body>
+    <h1>API Client 高级功能测试</h1>
+    <p>测试收藏功能、批量操作、错误处理和重试逻辑</p>
+
+    <!-- 收藏功能测试 -->
+    <div class="test-section">
+        <h2>📌 收藏功能测试</h2>
+        <div class="input-group">
+            <label for="favoriteImageId">图片 ID:</label>
+            <input type="number" id="favoriteImageId" placeholder="输入图片 ID" value="1">
+        </div>
+        <div class="button-group">
+            <button onclick="testAddFavorite()">添加收藏</button>
+            <button onclick="testRemoveFavorite()">移除收藏</button>
+            <button onclick="testGetFavorites()">获取收藏列表</button>
+        </div>
+        <div id="favoriteResult" class="result"></div>
+    </div>
+
+    <!-- 批量操作测试 -->
+    <div class="test-section">
+        <h2>🔄 批量操作测试</h2>
+        <div class="input-group">
+            <label for="batchImageIds">图片 ID 列表（逗号分隔）:</label>
+            <input type="text" id="batchImageIds" placeholder="例如: 1,2,3" value="1,2,3">
+        </div>
+        <div class="input-group">
+            <label for="targetAlbumId">目标相册 ID:</label>
+            <input type="number" id="targetAlbumId" placeholder="输入目标相册 ID" value="1">
+        </div>
+        <div class="button-group">
+            <button onclick="testBatchDelete()">批量删除</button>
+            <button onclick="testBatchCopy()">批量复制</button>
+            <button onclick="testBatchMove()">批量移动</button>
+        </div>
+        <div id="batchResult" class="result"></div>
+    </div>
+
+    <!-- 错误处理和重试测试 -->
+    <div class="test-section">
+        <h2>⚠️ 错误处理和重试测试</h2>
+        <div class="button-group">
+            <button onclick="testTimeout()">测试超时（短超时）</button>
+            <button onclick="testNetworkError()">测试网络错误</button>
+            <button onclick="testRetry()">测试重试逻辑</button>
+            <button onclick="testInvalidEndpoint()">测试无效端点</button>
+        </div>
+        <div id="errorResult" class="result"></div>
+    </div>
+
+    <!-- API 客户端配置 -->
+    <div class="test-section">
+        <h2>⚙️ API 客户端配置</h2>
+        <div class="input-group">
+            <label for="timeout">超时时间（毫秒）:</label>
+            <input type="number" id="timeout" placeholder="默认 30000" value="5000">
+        </div>
+        <div class="input-group">
+            <label for="maxRetries">最大重试次数:</label>
+            <input type="number" id="maxRetries" placeholder="默认 3" value="2">
+        </div>
+        <div class="button-group">
+            <button onclick="updateConfig()">更新配置</button>
+            <button onclick="resetConfig()">重置配置</button>
+        </div>
+        <div id="configResult" class="result"></div>
+    </div>
+
+    <script src="../js/api-client.js"></script>
+    <script>
+        // 辅助函数：显示结果
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+            element.innerHTML = `<span class="${className}">[${timestamp}] ${message}</span>`;
+        }
+
+        // 辅助函数：获取图片 ID 列表
+        function getImageIds() {
+            const input = document.getElementById('batchImageIds').value;
+            return input.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id));
+        }
+
+        // ==================== 收藏功能测试 ====================
+
+        async function testAddFavorite() {
+            const imageId = parseInt(document.getElementById('favoriteImageId').value);
+            showResult('favoriteResult', '正在添加收藏...', 'info');
+            
+            try {
+                const result = await apiClient.addFavorite(imageId);
+                showResult('favoriteResult', 
+                    `✅ 添加收藏成功\n${JSON.stringify(result, null, 2)}`, 
+                    'success');
+            } catch (error) {
+                showResult('favoriteResult', 
+                    `❌ 添加收藏失败\n错误: ${error.message}`, 
+                    'error');
+            }
+        }
+
+        async function testRemoveFavorite() {
+            const imageId = parseInt(document.getElementById('favoriteImageId').value);
+            showResult('favoriteResult', '正在移除收藏...', 'info');
+            
+            try {
+                const result = await apiClient.removeFavorite(imageId);
+                showResult('favoriteResult', 
+                    `✅ 移除收藏成功\n${JSON.stringify(result, null, 2)}`, 
+                    'success');
+            } catch (error) {
+                showResult('favoriteResult', 
+                    `❌ 移除收藏失败\n错误: ${error.message}`, 
+                    'error');
+            }
+        }
+
+        async function testGetFavorites() {
+            showResult('favoriteResult', '正在获取收藏列表...', 'info');
+            
+            try {
+                const result = await apiClient.getFavorites(1, 10);
+                showResult('favoriteResult', 
+                    `✅ 获取收藏列表成功\n总数: ${result.total}\n${JSON.stringify(result, null, 2)}`, 
+                    'success');
+            } catch (error) {
+                showResult('favoriteResult', 
+                    `❌ 获取收藏列表失败\n错误: ${error.message}`, 
+                    'error');
+            }
+        }
+
+        // ==================== 批量操作测试 ====================
+
+        async function testBatchDelete() {
+            const imageIds = getImageIds();
+            if (imageIds.length === 0) {
+                showResult('batchResult', '❌ 请输入有效的图片 ID 列表', 'error');
+                return;
+            }
+
+            showResult('batchResult', `正在批量删除 ${imageIds.length} 张图片...`, 'info');
+            
+            try {
+                const result = await apiClient.batchDelete(imageIds);
+                showResult('batchResult', 
+                    `✅ 批量删除完成\n成功: ${result.success?.length || 0}\n失败: ${result.failed?.length || 0}\n${JSON.stringify(result, null, 2)}`, 
+                    'success');
+            } catch (error) {
+                showResult('batchResult', 
+                    `❌ 批量删除失败\n错误: ${error.message}`, 
+                    'error');
+            }
+        }
+
+        async function testBatchCopy() {
+            const imageIds = getImageIds();
+            const targetAlbumId = parseInt(document.getElementById('targetAlbumId').value);
+            
+            if (imageIds.length === 0 || isNaN(targetAlbumId)) {
+                showResult('batchResult', '❌ 请输入有效的图片 ID 列表和目标相册 ID', 'error');
+                return;
+            }
+
+            showResult('batchResult', `正在批量复制 ${imageIds.length} 张图片到相册 ${targetAlbumId}...`, 'info');
+            
+            try {
+                const result = await apiClient.batchCopy(imageIds, targetAlbumId);
+                showResult('batchResult', 
+                    `✅ 批量复制完成\n成功: ${result.success?.length || 0}\n失败: ${result.failed?.length || 0}\n${JSON.stringify(result, null, 2)}`, 
+                    'success');
+            } catch (error) {
+                showResult('batchResult', 
+                    `❌ 批量复制失败\n错误: ${error.message}`, 
+                    'error');
+            }
+        }
+
+        async function testBatchMove() {
+            const imageIds = getImageIds();
+            const targetAlbumId = parseInt(document.getElementById('targetAlbumId').value);
+            
+            if (imageIds.length === 0 || isNaN(targetAlbumId)) {
+                showResult('batchResult', '❌ 请输入有效的图片 ID 列表和目标相册 ID', 'error');
+                return;
+            }
+
+            showResult('batchResult', `正在批量移动 ${imageIds.length} 张图片到相册 ${targetAlbumId}...`, 'info');
+            
+            try {
+                const result = await apiClient.batchMove(imageIds, targetAlbumId);
+                showResult('batchResult', 
+                    `✅ 批量移动完成\n成功: ${result.success?.length || 0}\n失败: ${result.failed?.length || 0}\n${JSON.stringify(result, null, 2)}`, 
+                    'success');
+            } catch (error) {
+                showResult('batchResult', 
+                    `❌ 批量移动失败\n错误: ${error.message}`, 
+                    'error');
+            }
+        }
+
+        // ==================== 错误处理测试 ====================
+
+        async function testTimeout() {
+            showResult('errorResult', '测试超时（使用 1 秒超时）...', 'info');
+            
+            try {
+                // 使用很短的超时时间来触发超时
+                const result = await apiClient.request('GET', '/images', null, null, { 
+                    timeout: 1,
+                    retries: 0 
+                });
+                showResult('errorResult', 
+                    `✅ 请求成功（未超时）\n${JSON.stringify(result, null, 2)}`, 
+                    'success');
+            } catch (error) {
+                showResult('errorResult', 
+                    `⚠️ 超时错误（预期行为）\n错误: ${error.message}\n是否超时: ${error.isTimeout}`, 
+                    'info');
+            }
+        }
+
+        async function testNetworkError() {
+            showResult('errorResult', '测试网络错误（使用无效的 baseURL）...', 'info');
+            
+            try {
+                const testClient = new APIClient('http://invalid-domain-12345.com/api');
+                const result = await testClient.request('GET', '/health', null, null, { 
+                    timeout: 5000,
+                    retries: 0 
+                });
+                showResult('errorResult', 
+                    `✅ 请求成功（未发生网络错误）\n${JSON.stringify(result, null, 2)}`, 
+                    'success');
+            } catch (error) {
+                showResult('errorResult', 
+                    `⚠️ 网络错误（预期行为）\n错误: ${error.message}\n是否网络错误: ${error.isNetworkError}`, 
+                    'info');
+            }
+        }
+
+        async function testRetry() {
+            showResult('errorResult', '测试重试逻辑（访问不存在的端点，最多重试 2 次）...', 'info');
+            
+            const startTime = Date.now();
+            try {
+                const result = await apiClient.request('GET', '/nonexistent-endpoint', null, null, { 
+                    retries: 2,
+                    timeout: 5000
+                });
+                showResult('errorResult', 
+                    `✅ 请求成功\n${JSON.stringify(result, null, 2)}`, 
+                    'success');
+            } catch (error) {
+                const elapsed = Date.now() - startTime;
+                showResult('errorResult', 
+                    `⚠️ 请求失败（经过重试）\n错误: ${error.message}\n状态码: ${error.status}\n耗时: ${elapsed}ms`, 
+                    'info');
+            }
+        }
+
+        async function testInvalidEndpoint() {
+            showResult('errorResult', '测试无效端点（404 错误）...', 'info');
+            
+            try {
+                const result = await apiClient.request('GET', '/invalid-endpoint-test', null, null, { 
+                    retries: 0 
+                });
+                showResult('errorResult', 
+                    `✅ 请求成功\n${JSON.stringify(result, null, 2)}`, 
+                    'success');
+            } catch (error) {
+                showResult('errorResult', 
+                    `⚠️ 404 错误（预期行为）\n错误: ${error.message}\n状态码: ${error.status}`, 
+                    'info');
+            }
+        }
+
+        // ==================== 配置管理 ====================
+
+        function updateConfig() {
+            const timeout = parseInt(document.getElementById('timeout').value);
+            const maxRetries = parseInt(document.getElementById('maxRetries').value);
+            
+            if (!isNaN(timeout)) {
+                apiClient.defaultTimeout = timeout;
+            }
+            if (!isNaN(maxRetries)) {
+                apiClient.maxRetries = maxRetries;
+            }
+            
+            showResult('configResult', 
+                `✅ 配置已更新\n超时时间: ${apiClient.defaultTimeout}ms\n最大重试次数: ${apiClient.maxRetries}`, 
+                'success');
+        }
+
+        function resetConfig() {
+            apiClient.defaultTimeout = 30000;
+            apiClient.maxRetries = 3;
+            apiClient.retryDelay = 1000;
+            
+            document.getElementById('timeout').value = 30000;
+            document.getElementById('maxRetries').value = 3;
+            
+            showResult('configResult', 
+                `✅ 配置已重置为默认值\n超时时间: 30000ms\n最大重试次数: 3`, 
+                'success');
+        }
+
+        // 页面加载时显示当前配置
+        window.addEventListener('DOMContentLoaded', () => {
+            showResult('configResult', 
+                `当前配置:\n超时时间: ${apiClient.defaultTimeout}ms\n最大重试次数: ${apiClient.maxRetries}\n重试延迟: ${apiClient.retryDelay}ms`, 
+                'info');
+        });
+    </script>
+</body>
+</html>

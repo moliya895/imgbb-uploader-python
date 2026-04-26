@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 2 功能测试</title>
+    
+    <!-- 引入 CSS -->
+    <link rel="stylesheet" href="/static/css/modal-viewer.css">
+    <link rel="stylesheet" href="/static/css/properties-panel.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 4px 12px rgba(149, 165, 166, 0.4);
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .gallery-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .info-box h3 {
+            color: #2c3e50;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .info-box li {
+            padding: 5px 0;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        .info-box kbd {
+            background: #e0e0e0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Gallery Viewer Phase 2 功能测试</h1>
+        <p class="subtitle">测试增强的模态查看器、键盘快捷键、操作历史、属性面板和感应滚动功能</p>
+        
+        <!-- 模态查看器测试 -->
+        <div class="section">
+            <h2>1. 增强的模态查看器</h2>
+            <div class="button-group">
+                <button class="btn" onclick="testModalViewer()">打开测试图片</button>
+                <button class="btn btn-secondary" onclick="testModalNavigation()">测试图片导航</button>
+            </div>
+            <div class="info-box">
+                <h3>功能说明：</h3>
+                <ul>
+                    <li>✅ 双击图片重置缩放和位置</li>
+                    <li>✅ Ctrl + 滚轮缩放（以鼠标位置为中心）</li>
+                    <li>✅ 拖拽图片（缩放 > 100% 时启用）</li>
+                    <li>✅ 左右方向键切换图片</li>
+                    <li>✅ ESC 键关闭模态框</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 键盘快捷键测试 -->
+        <div class="section">
+            <h2>2. 键盘快捷键系统</h2>
+            <div class="button-group">
+                <button class="btn" onclick="showKeyboardHelp()">显示快捷键帮助 (?)</button>
+                <button class="btn btn-secondary" onclick="testCopyImage()">测试复制图片 (Ctrl+C)</button>
+            </div>
+            <div class="info-box">
+                <h3>已注册的快捷键：</h3>
+                <ul>
+                    <li><kbd>Ctrl+C</kbd> - 复制当前图片</li>
+                    <li><kbd>Ctrl+O</kbd> - 打开文件夹</li>
+                    <li><kbd>←</kbd> / <kbd>→</kbd> - 上一张/下一张</li>
+                    <li><kbd>Space</kbd> - 下一张图片</li>
+                    <li><kbd>ESC</kbd> - 关闭模态框</li>
+                    <li><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> - 撤销/重做</li>
+                    <li><kbd>I</kbd> - 显示/隐藏属性面板</li>
+                    <li><kbd>?</kbd> / <kbd>F1</kbd> - 显示帮助</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 操作历史测试 -->
+        <div class="section">
+            <h2>3. 操作历史系统</h2>
+            <div class="button-group">
+                <button class="btn" onclick="testHistoryRecord()">记录测试操作</button>
+                <button class="btn btn-secondary" onclick="testUndo()">撤销 (Ctrl+Z)</button>
+                <button class="btn btn-secondary" onclick="testRedo()">重做 (Ctrl+Y)</button>
+                <button class="btn btn-secondary" onclick="showHistoryState()">查看历史状态</button>
+            </div>
+            <div class="info-box">
+                <h3>功能说明：</h3>
+                <ul>
+                    <li>✅ 记录用户操作（删除、重命名、修改描述、修改标签）</li>
+                    <li>✅ 支持撤销和重做</li>
+                    <li>✅ 最多保存 50 条历史记录</li>
+                    <li>✅ 执行新操作后清空重做栈</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 属性面板测试 -->
+        <div class="section">
+            <h2>4. 属性面板</h2>
+            <div class="button-group">
+                <button class="btn" onclick="testPropertiesPanel()">显示属性面板 (I)</button>
+            </div>
+            <div class="info-box">
+                <h3>功能说明：</h3>
+                <ul>
+                    <li>✅ 显示图片基本信息（文件名、大小、尺寸、日期）</li>
+                    <li>✅ 显示 EXIF 数据（相机型号、拍摄参数）</li>
+                    <li>✅ 可编辑描述和标签</li>
+                    <li>✅ 保存到 localStorage</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 感应滚动测试 -->
+        <div class="section">
+            <h2>5. 感应滚动系统</h2>
+            <div class="button-group">
+                <button class="btn" onclick="toggleScrollSensor()">启用/禁用感应滚动</button>
+                <button class="btn btn-secondary" onclick="testScrollSpeed()">测试滚动速度</button>
+            </div>
+            <div class="info-box">
+                <h3>功能说明：</h3>
+                <ul>
+                    <li>✅ 鼠标靠近屏幕边缘时自动滚动</li>
+                    <li>✅ 可配置滚动速度和感应区域高度</li>
+                    <li>✅ 使用 requestAnimationFrame 实现流畅滚动</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 测试图片库 -->
+        <div class="section">
+            <h2>测试图片</h2>
+            <div class="gallery" id="testGallery">
+                <!-- 图片将通过 JavaScript 动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- 引入 JavaScript 模块 -->
+    <script src="/static/js/utils/animation-helper.js"></script>
+    <script src="/static/js/utils/clipboard-manager.js"></script>
+    <script src="/static/js/utils/exif-reader.js"></script>
+    <script src="/static/js/modal-viewer.js"></script>
+    <script src="/static/js/keyboard-handler.js"></script>
+    <script src="/static/js/history-manager.js"></script>
+    <script src="/static/js/properties-panel.js"></script>
+    <script src="/static/js/scroll-sensor.js"></script>
+    <script src="/static/js/gallery-phase2-init.js"></script>
+    
+    <script>
+        // 测试图片数据
+        const testImages = [
+            {
+                id: 'test1',
+                url: 'https://picsum.photos/800/600?random=1',
+                title: '测试图片 1',
+                file_name: 'test-image-1.jpg',
+                size: 1024 * 500,
+                width: 800,
+                height: 600,
+                datetime: Date.now()
+            },
+            {
+                id: 'test2',
+                url: 'https://picsum.photos/800/600?random=2',
+                title: '测试图片 2',
+                file_name: 'test-image-2.jpg',
+                size: 1024 * 750,
+                width: 800,
+                height: 600,
+                datetime: Date.now()
+            },
+            {
+                id: 'test3',
+                url: 'https://picsum.photos/800/600?random=3',
+                title: '测试图片 3',
+                file_name: 'test-image-3.jpg',
+                size: 1024 * 600,
+                width: 800,
+                height: 600,
+                datetime: Date.now()
+            },
+            {
+                id: 'test4',
+                url: 'https://picsum.photos/800/600?random=4',
+                title: '测试图片 4',
+                file_name: 'test-image-4.jpg',
+                size: 1024 * 800,
+                width: 800,
+                height: 600,
+                datetime: Date.now()
+            }
+        ];
+        
+        // 全局变量
+        window.allImages = testImages;
+        
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            // 初始化第二阶段功能
+            initPhase2Features();
+            
+            // 渲染测试图片
+            renderTestGallery();
+            
+            console.log('[Test] 测试页面已加载');
+        });
+        
+        // 渲染测试图片库
+        function renderTestGallery() {
+            const gallery = document.getElementById('testGallery');
+            gallery.innerHTML = testImages.map((img, index) => `
+                <div class="gallery-item" onclick="openModalEnhanced(testImages[${index}], ${index})">
+                    <img src="${img.url}" alt="${img.title}">
+                </div>
+            `).join('');
+        }
+        
+        // 测试函数
+        function testModalViewer() {
+            openModalEnhanced(testImages[0], 0);
+        }
+        
+        function testModalNavigation() {
+            openModalEnhanced(testImages[0], 0);
+            showToast('使用左右方向键或点击导航按钮切换图片', 'info');
+        }
+        
+        function showKeyboardHelp() {
+            if (window.keyboardHandler) {
+                window.keyboardHandler.showHelp();
+            }
+        }
+        
+        function testCopyImage() {
+            openModalEnhanced(testImages[0], 0);
+            setTimeout(() => {
+                showToast('在模态框中按 Ctrl+C 复制图片', 'info');
+            }, 500);
+        }
+        
+        function testHistoryRecord() {
+            if (window.historyManager) {
+                window.historyManager.recordAction({
+                    type: ACTION_TYPES.UPDATE_DESCRIPTION,
+                    data: {
+                        imageId: 'test1',
+                        oldValue: '旧描述',
+                        newValue: '新描述'
+                    }
+                });
+                showToast('已记录一条测试操作', 'success');
+            }
+        }
+        
+        function testUndo() {
+            if (window.historyManager) {
+                const action = window.historyManager.undo();
+                if (action) {
+                    showToast('已撤销操作', 'success');
+                } else {
+                    showToast('没有可撤销的操作', 'info');
+                }
+            }
+        }
+        
+        function testRedo() {
+            if (window.historyManager) {
+                const action = window.historyManager.redo();
+                if (action) {
+                    showToast('已重做操作', 'success');
+                } else {
+                    showToast('没有可重做的操作', 'info');
+                }
+            }
+        }
+        
+        function showHistoryState() {
+            if (window.historyManager) {
+                const state = window.historyManager.getState();
+                alert(`历史状态：\n撤销栈：${state.undoCount} 条\n重做栈：${state.redoCount} 条`);
+            }
+        }
+        
+        function testPropertiesPanel() {
+            openModalEnhanced(testImages[0], 0);
+            setTimeout(() => {
+                if (window.propertiesPanel && window.enhancedModalViewer) {
+                    window.propertiesPanel.show(window.enhancedModalViewer.currentImage);
+                }
+            }, 500);
+        }
+        
+        function testScrollSpeed() {
+            showToast('将鼠标移动到屏幕顶部或底部边缘测试感应滚动', 'info');
+        }
+    </script>
+</body>
+</html>

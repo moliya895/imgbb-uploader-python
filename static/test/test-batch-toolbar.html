@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>批量操作工具栏测试</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/selection.css">
+    <link rel="stylesheet" href="/static/css/batch-toolbar.css">
+    <link rel="stylesheet" href="/static/css/dialogs.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            padding-top: 120px;
+        }
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .test-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .test-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .test-btn:hover {
+            background: #5568d3;
+        }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+        .image-card {
+            position: relative;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            background: white;
+        }
+        .image-card.selected {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+        .image-wrapper {
+            position: relative;
+            padding-top: 100%;
+            background: #e0e0e0;
+        }
+        .image-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .selection-checkbox {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 24px;
+            height: 24px;
+            z-index: 10;
+        }
+        .image-info {
+            padding: 12px;
+        }
+        .image-name {
+            font-size: 14px;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .status-display {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 4px;
+            border-left: 4px solid #667eea;
+        }
+        .status-display h3 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        .status-item {
+            margin: 8px 0;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header" style="position: fixed; top: 0; left: 0; right: 0; z-index: 1000;">
+        <div class="header-left">
+            <h1 class="logo">📷 批量操作工具栏测试</h1>
+        </div>
+    </header>
+
+    <!-- 批量操作工具栏 -->
+    <div id="batch-toolbar" class="batch-toolbar" style="display: none;">
+        <div class="batch-toolbar-content">
+            <div class="batch-toolbar-left">
+                <span id="selected-count" class="selected-count">已选中 0 张图片</span>
+            </div>
+            <div class="batch-toolbar-right">
+                <button id="select-all-btn" class="batch-toolbar-btn" title="全选">
+                    <i class="fas fa-check-double"></i> 全选
+                </button>
+                <button id="deselect-all-btn" class="batch-toolbar-btn" title="取消全选">
+                    <i class="fas fa-times"></i> 取消全选
+                </button>
+                <button id="batch-copy-btn" class="batch-toolbar-btn batch-toolbar-btn-primary" title="批量复制">
+                    <i class="fas fa-copy"></i> 复制
+                </button>
+                <button id="batch-move-btn" class="batch-toolbar-btn batch-toolbar-btn-primary" title="批量移动">
+                    <i class="fas fa-arrows-alt"></i> 移动
+                </button>
+                <button id="batch-delete-images-btn" class="batch-toolbar-btn batch-toolbar-btn-danger" title="批量删除">
+                    <i class="fas fa-trash"></i> 删除
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 测试容器 -->
+    <div class="test-container">
+        <div class="test-section">
+            <h2>测试控制</h2>
+            <div class="test-controls">
+                <button class="test-btn" onclick="testSelectOne()">选中第一张</button>
+                <button class="test-btn" onclick="testSelectMultiple()">选中前三张</button>
+                <button class="test-btn" onclick="testSelectAll()">全选</button>
+                <button class="test-btn" onclick="testClearSelection()">清空选中</button>
+                <button class="test-btn" onclick="testToggleToolbar()">切换工具栏</button>
+            </div>
+            
+            <div class="status-display">
+                <h3>状态信息</h3>
+                <div class="status-item">工具栏显示: <span id="toolbar-status">隐藏</span></div>
+                <div class="status-item">选中数量: <span id="count-status">0</span></div>
+                <div class="status-item">选中图片 ID: <span id="selected-ids">[]</span></div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>测试图片网格</h2>
+            <div class="image-grid" id="image-grid">
+                <!-- 图片卡片将通过 JavaScript 生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/static/js/selection-manager.js"></script>
+    <script>
+        // 模拟图片数据
+        const mockImages = [
+            { id: 1, file_name: 'image1.jpg', url: 'https://via.placeholder.com/300' },
+            { id: 2, file_name: 'image2.jpg', url: 'https://via.placeholder.com/300' },
+            { id: 3, file_name: 'image3.jpg', url: 'https://via.placeholder.com/300' },
+            { id: 4, file_name: 'image4.jpg', url: 'https://via.placeholder.com/300' },
+            { id: 5, file_name: 'image5.jpg', url: 'https://via.placeholder.com/300' },
+            { id: 6, file_name: 'image6.jpg', url: 'https://via.placeholder.com/300' },
+            { id: 7, file_name: 'image7.jpg', url: 'https://via.placeholder.com/300' },
+            { id: 8, file_name: 'image8.jpg', url: 'https://via.placeholder.com/300' }
+        ];
+
+        // 初始化 SelectionManager
+        const selectionManager = new SelectionManager();
+        selectionManager.setImageList(mockImages);
+
+        // 监听选中状态变化
+        selectionManager.on('selectionChanged', (data) => {
+            console.log('选中状态变化:', data);
+            updateBatchToolbar(data.selectedCount);
+            updateSelectionUI();
+            updateStatusDisplay();
+        });
+
+        // 渲染图片网格
+        function renderImageGrid() {
+            const grid = document.getElementById('image-grid');
+            grid.innerHTML = mockImages.map(image => `
+                <div class="image-card" data-image-id="${image.id}">
+                    <div class="image-wrapper">
+                        <input type="checkbox" 
+                               class="selection-checkbox" 
+                               data-image-id="${image.id}">
+                        <img src="${image.url}" alt="${image.file_name}">
+                    </div>
+                    <div class="image-info">
+                        <div class="image-name">${image.file_name}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 绑定复选框事件
+            document.querySelectorAll('.selection-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    const imageId = parseInt(e.target.dataset.imageId);
+                    selectionManager.handleCheckboxChange(imageId);
+                });
+            });
+
+            // 绑定图片卡片点击事件
+            document.querySelectorAll('.image-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    // 如果点击的是复选框，不处理
+                    if (e.target.classList.contains('selection-checkbox')) {
+                        return;
+                    }
+                    const imageId = parseInt(card.dataset.imageId);
+                    selectionManager.handleClick(imageId, e);
+                });
+            });
+        }
+
+        // 更新批量操作工具栏显示
+        function updateBatchToolbar(selectedCount) {
+            const toolbar = document.getElementById('batch-toolbar');
+            const countDisplay = document.getElementById('selected-count');
+            
+            if (toolbar) {
+                if (selectedCount > 0) {
+                    toolbar.style.display = 'flex';
+                } else {
+                    toolbar.style.display = 'none';
+                }
+            }
+            
+            if (countDisplay) {
+                countDisplay.textContent = `已选中 ${selectedCount} 张图片`;
+            }
+        }
+
+        // 更新选中状态 UI
+        function updateSelectionUI() {
+            document.querySelectorAll('.image-card').forEach(card => {
+                const imageId = parseInt(card.dataset.imageId);
+                const checkbox = card.querySelector('.selection-checkbox');
+                const isSelected = selectionManager.isSelected(imageId);
+                
+                if (isSelected) {
+                    card.classList.add('selected');
+                    if (checkbox) checkbox.checked = true;
+                } else {
+                    card.classList.remove('selected');
+                    if (checkbox) checkbox.checked = false;
+                }
+            });
+        }
+
+        // 更新状态显示
+        function updateStatusDisplay() {
+            const toolbar = document.getElementById('batch-toolbar');
+            const toolbarStatus = document.getElementById('toolbar-status');
+            const countStatus = document.getElementById('count-status');
+            const selectedIds = document.getElementById('selected-ids');
+            
+            toolbarStatus.textContent = toolbar.style.display === 'none' ? '隐藏' : '显示';
+            countStatus.textContent = selectionManager.getSelectedCount();
+            selectedIds.textContent = JSON.stringify(selectionManager.getSelectedImages());
+        }
+
+        // 初始化工具栏按钮事件
+        function initBatchToolbarEvents() {
+            // 全选按钮
+            document.getElementById('select-all-btn').addEventListener('click', () => {
+                selectionManager.selectAll();
+            });
+            
+            // 取消全选按钮
+            document.getElementById('deselect-all-btn').addEventListener('click', () => {
+                selectionManager.clearSelection();
+            });
+            
+            // 批量删除按钮
+            document.getElementById('batch-delete-images-btn').addEventListener('click', () => {
+                const selectedImages = selectionManager.getSelectedImages();
+                alert(`批量删除 ${selectedImages.length} 张图片\nID: ${selectedImages.join(', ')}`);
+            });
+            
+            // 批量复制按钮
+            document.getElementById('batch-copy-btn').addEventListener('click', () => {
+                const selectedImages = selectionManager.getSelectedImages();
+                alert(`批量复制 ${selectedImages.length} 张图片\nID: ${selectedImages.join(', ')}`);
+            });
+            
+            // 批量移动按钮
+            document.getElementById('batch-move-btn').addEventListener('click', () => {
+                const selectedImages = selectionManager.getSelectedImages();
+                alert(`批量移动 ${selectedImages.length} 张图片\nID: ${selectedImages.join(', ')}`);
+            });
+        }
+
+        // 测试函数
+        function testSelectOne() {
+            selectionManager.clearSelection();
+            selectionManager.toggleSelection(1);
+        }
+
+        function testSelectMultiple() {
+            selectionManager.clearSelection();
+            selectionManager.toggleSelection(1);
+            selectionManager.toggleSelection(2);
+            selectionManager.toggleSelection(3);
+        }
+
+        function testSelectAll() {
+            selectionManager.selectAll();
+        }
+
+        function testClearSelection() {
+            selectionManager.clearSelection();
+        }
+
+        function testToggleToolbar() {
+            const toolbar = document.getElementById('batch-toolbar');
+            if (toolbar.style.display === 'none') {
+                toolbar.style.display = 'flex';
+            } else {
+                toolbar.style.display = 'none';
+            }
+            updateStatusDisplay();
+        }
+
+        // 初始化
+        renderImageGrid();
+        initBatchToolbarEvents();
+        updateStatusDisplay();
+    </script>
+</body>
+</html>

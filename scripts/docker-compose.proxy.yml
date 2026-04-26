@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: imgbb-uploader-proxy
+    ports:
+      - "8000:8000"
+    environment:
+      # ImgBB API 配置
+      - IMGBB_API_KEY=${IMGBB_API_KEY}
+      
+      # 代理配置（必需）
+      - HTTP_PROXY=${HTTP_PROXY}
+      - HTTPS_PROXY=${HTTPS_PROXY}
+      - http_proxy=${HTTP_PROXY}
+      - https_proxy=${HTTPS_PROXY}
+      
+      # 数据库配置
+      - DATABASE_URL=mysql+pymysql://root:${DB_PASSWORD}@host.docker.internal:3306/${DB_NAME}?charset=utf8mb4
+      
+      # 日志级别
+      - LOG_LEVEL=info
+    
+    volumes:
+      - ./app:/app/app
+      - ./static:/app/static
+    
+    restart: unless-stopped
+    
+    # 使用宿主机网络栈（可以访问宿主机的代理）
+    network_mode: "host"
+    
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+networks:
+  default:
+    driver: bridge

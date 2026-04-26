@@ -1,0 +1,24 @@
+services:
+  # FastAPI 应用
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: imgbb-gallery-app
+    ports:
+      - "8000:8000"
+    environment:
+      # 使用 172.17.0.1 访问宿主机 MySQL（Docker 默认网关）
+      - DATABASE_URL=mysql+pymysql://${DB_USER}:${DB_PASSWORD}@172.17.0.1:3306/${DB_NAME}?charset=utf8mb4
+      - IMGBB_API_KEY=${IMGBB_API_KEY}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8000,http://192.168.1.131:8000}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    volumes:
+      # 卷映射：将容器内的数据映射到宿主机
+      - ./logs:/app/logs                    # 日志文件
+      - ./static:/app/static                # 静态文件（前端）
+      - ./app:/app/app                      # 后端代码（热更新）
+      - ./scripts:/app/scripts              # 脚本文件
+      - ./data:/app/data                    # 数据文件（如果有）
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    restart: unless-stopped

@@ -1,0 +1,65 @@
+// 复制以下代码到控制台并回车
+
+(async function() {
+    console.log('🔧 开始修复拖拽功能...');
+    
+    // 1. 创建 API 客户端
+    if (!window.apiClient) {
+        window.apiClient = {
+            request: async function(method, url, data) {
+                const options = { method, headers: { 'Content-Type': 'application/json' } };
+                if (data) options.body = JSON.stringify(data);
+                const response = await fetch('/api' + url, options);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);你
+                return await response.json();
+            }
+        };
+        console.log('✓ API 客户端已创建');
+    }
+    
+    // 2. 加载 BatchOperations
+    if (typeof BatchOperations === 'undefined') {
+        console.log('加载 batch-operations.js...');
+        await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = '/static/js/batch-operations.js?t=' + Date.now();
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+        });
+        console.log('✓ BatchOperations 已加载');
+    }
+    
+    // 3. 创建 batchOperations 实例
+    if (!window.batchOperations && window.selectionManager) {
+        window.batchOperations = new BatchOperations(window.apiClient, window.selectionManager);
+        console.log('✓ batchOperations 已创建');
+    }
+    
+    // 4. 加载 DragToAlbum
+    if (typeof DragToAlbum === 'undefined') {
+        console.log('加载 drag-to-album.js...');
+        await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = '/static/js/drag-to-album.js?t=' + Date.now();
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+        });
+        console.log('✓ DragToAlbum 已加载');
+    }
+    
+    // 5. 创建 dragToAlbum 实例
+    if (!window.dragToAlbum && window.selectionManager && window.batchOperations) {
+        window.dragToAlbum = new DragToAlbum(window.selectionManager, window.batchOperations);
+        console.log('✓ dragToAlbum 已创建');
+        window.dragToAlbum.enableDraggable();
+        console.log('✓ 拖拽已启用');
+    }
+    
+    // 6. 验证
+    const cards = document.querySelectorAll('.photo-card');
+    const draggable = document.querySelectorAll('.photo-card[draggable="true"]');
+    console.log(`\n✅ 修复完成！图片: ${cards.length} 张，可拖拽: ${draggable.length} 张`);
+    if (cards.length === 0) console.log('💡 请打开相册查看图片');
+})();

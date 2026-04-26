@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>滚轮导航和缩放测试</title>
+    <link rel="stylesheet" href="../css/modal-viewer.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .test-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .test-info h3 {
+            margin-top: 0;
+            color: #1976d2;
+        }
+        
+        .test-info ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .test-info li {
+            margin: 5px 0;
+        }
+        
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .image-card {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .image-card:hover {
+            border-color: #2196f3;
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .image-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .image-card-info {
+            padding: 10px;
+            background: #f9f9f9;
+        }
+        
+        .image-card-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .image-card-desc {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .success-badge {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>✅ 滚轮导航和缩放功能测试 <span class="success-badge">已实现</span></h1>
+        
+        <div class="test-info">
+            <h3>📋 测试说明</h3>
+            <p>点击任意图片打开查看器，然后测试以下功能：</p>
+            
+            <h4>🖱️ 滚轮导航（任务 15）</h4>
+            <ul>
+                <li><strong>向上滚动</strong> → 切换到上一张图片</li>
+                <li><strong>向下滚动</strong> → 切换到下一张图片</li>
+                <li><strong>防抖动</strong> → 100ms 延迟，避免快速滚动跳跃</li>
+                <li><strong>边界处理</strong> → 第一张/最后一张时不会切换</li>
+            </ul>
+            
+            <h4>🔍 Ctrl+滚轮缩放（任务 16）</h4>
+            <ul>
+                <li><strong>Ctrl + 向上滚动</strong> → 放大图片</li>
+                <li><strong>Ctrl + 向下滚动</strong> → 缩小图片</li>
+                <li><strong>以鼠标为中心</strong> → 缩放时保持鼠标位置不变</li>
+                <li><strong>缩放范围</strong> → 10% - 500%</li>
+                <li><strong>自动拖拽</strong> → 缩放 > 100% 时启用拖拽</li>
+                <li><strong>实时显示</strong> → 右下角显示当前缩放比例</li>
+            </ul>
+            
+            <h4>⌨️ 其他快捷键</h4>
+            <ul>
+                <li><strong>双击图片</strong> → 重置缩放和位置</li>
+                <li><strong>← / →</strong> → 上一张/下一张</li>
+                <li><strong>ESC</strong> → 关闭查看器</li>
+            </ul>
+        </div>
+        
+        <h2>测试图片</h2>
+        <div class="image-grid" id="image-grid">
+            <!-- 图片将通过 JavaScript 生成 -->
+        </div>
+    </div>
+
+    <!-- 引入 ModalViewer -->
+    <script src="../js/modal-viewer.js"></script>
+    
+    <script>
+        // 模拟图片数据
+        const mockImages = [
+            {
+                id: 1,
+                name: '图片 1',
+                url: 'https://picsum.photos/800/600?random=1',
+                title: '风景照片 1'
+            },
+            {
+                id: 2,
+                name: '图片 2',
+                url: 'https://picsum.photos/800/600?random=2',
+                title: '风景照片 2'
+            },
+            {
+                id: 3,
+                name: '图片 3',
+                url: 'https://picsum.photos/800/600?random=3',
+                title: '风景照片 3'
+            },
+            {
+                id: 4,
+                name: '图片 4',
+                url: 'https://picsum.photos/800/600?random=4',
+                title: '风景照片 4'
+            },
+            {
+                id: 5,
+                name: '图片 5',
+                url: 'https://picsum.photos/800/600?random=5',
+                title: '风景照片 5'
+            },
+            {
+                id: 6,
+                name: '图片 6',
+                url: 'https://picsum.photos/800/600?random=6',
+                title: '风景照片 6'
+            }
+        ];
+
+        // 初始化 ModalViewer
+        const modalViewer = new ModalViewer({
+            minScale: 0.1,
+            maxScale: 5.0,
+            enableDrag: true,
+            enableZoom: true
+        });
+
+        // 渲染图片网格
+        function renderImageGrid() {
+            const grid = document.getElementById('image-grid');
+            
+            mockImages.forEach((image, index) => {
+                const card = document.createElement('div');
+                card.className = 'image-card';
+                
+                card.innerHTML = `
+                    <img src="${image.url}" alt="${image.title}">
+                    <div class="image-card-info">
+                        <div class="image-card-title">${image.title}</div>
+                        <div class="image-card-desc">点击查看 · 第 ${index + 1}/${mockImages.length} 张</div>
+                    </div>
+                `;
+                
+                // 点击打开 Modal Viewer
+                card.addEventListener('click', () => {
+                    modalViewer.show(image, mockImages, index);
+                });
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // 页面加载完成后渲染
+        document.addEventListener('DOMContentLoaded', () => {
+            renderImageGrid();
+            console.log('✅ 测试页面加载完成');
+            console.log('📝 功能说明：');
+            console.log('  - 滚轮向上/向下：切换图片');
+            console.log('  - Ctrl+滚轮：缩放图片');
+            console.log('  - 双击：重置缩放');
+            console.log('  - 拖拽：移动图片（缩放>100%时）');
+        });
+    </script>
+</body>
+</html>

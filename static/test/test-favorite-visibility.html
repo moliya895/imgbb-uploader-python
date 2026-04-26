@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>收藏图标可见性测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .test-section h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 1rem;
+        }
+
+        .photo-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .thumbnail-container {
+            width: 100%;
+            height: 200px;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            color: #7f8c8d;
+            font-size: 3rem;
+        }
+
+        /* 收藏图标样式 - 新版本（半透明） */
+        .card-favorite-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0.3;  /* 默认半透明 */
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .photo-card:hover .card-favorite-icon {
+            opacity: 1;  /* 悬停时完全显示 */
+        }
+
+        .card-favorite-icon.favorited {
+            opacity: 1;  /* 已收藏的始终完全显示 */
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.3);
+        }
+
+        .card-favorite-icon:hover {
+            transform: scale(1.15);
+        }
+
+        /* 旧版本样式（完全隐藏） */
+        .card-favorite-icon-old {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0;  /* 默认完全隐藏 */
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .photo-card:hover .card-favorite-icon-old {
+            opacity: 1;
+        }
+
+        .card-favorite-icon-old.favorited {
+            opacity: 1;
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.2);
+        }
+
+        .card-info {
+            padding: 1rem;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status.favorited {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+
+        .status.not-favorited {
+            background: rgba(127, 140, 141, 0.1);
+            color: #7f8c8d;
+        }
+
+        .controls {
+            margin-top: 1rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .comparison-item {
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .comparison-item h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 4px;
+        }
+
+        .note strong {
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 收藏图标可见性测试</h1>
+        <p style="color: #7f8c8d; margin-bottom: 2rem;">
+            测试收藏图标在不同状态下的可见性，对比新旧样式的差异。
+        </p>
+
+        <!-- 测试 1: 新样式（半透明） -->
+        <div class="test-section">
+            <h2>✅ 新样式：半透明显示（推荐）</h2>
+            <p style="color: #7f8c8d; margin-bottom: 1rem;">
+                默认半透明（opacity: 0.3），悬停时完全显示，已收藏的始终完全显示
+            </p>
+            <div class="gallery-grid">
+                <div class="photo-card">
+                    <div class="thumbnail-container">
+                        <i class="fas fa-image"></i>
+                        <div class="card-favorite-icon" onclick="toggleFavorite(this)">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-title">未收藏图片</div>
+                        <div class="card-desc">
+                            <span class="status not-favorited">未收藏</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="photo-card">
+                    <div class="thumbnail-container">
+                        <i class="fas fa-image"></i>
+                        <div class="card-favorite-icon favorited" onclick="toggleFavorite(this)">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-title">已收藏图片</div>
+                        <div class="card-desc">
+                            <span class="status favorited">已收藏</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="photo-card">
+                    <div class="thumbnail-container">
+                        <i class="fas fa-image"></i>
+                        <div class="card-favorite-icon" onclick="toggleFavorite(this)">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-title">未收藏图片</div>
+                        <div class="card-desc">
+                            <span class="status not-favorited">未收藏</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="note">
+                <strong>优点：</strong> 用户可以立即看到爱心图标，知道可以点击收藏。已收藏的图片爱心始终显示，一目了然。
+            </div>
+        </div>
+
+        <!-- 测试 2: 旧样式（完全隐藏） -->
+        <div class="test-section">
+            <h2>❌ 旧样式：完全隐藏（不推荐）</h2>
+            <p style="color: #7f8c8d; margin-bottom: 1rem;">
+                默认完全隐藏（opacity: 0），只在悬停时显示
+            </p>
+            <div class="gallery-grid">
+                <div class="photo-card">
+                    <div class="thumbnail-container">
+                        <i class="fas fa-image"></i>
+                        <div class="card-favorite-icon-old" onclick="toggleFavoriteOld(this)">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-title">未收藏图片</div>
+                        <div class="card-desc">
+                            <span class="status not-favorited">未收藏</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="photo-card">
+                    <div class="thumbnail-container">
+                        <i class="fas fa-image"></i>
+                        <div class="card-favorite-icon-old favorited" onclick="toggleFavoriteOld(this)">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-title">已收藏图片</div>
+                        <div class="card-desc">
+                            <span class="status favorited">已收藏</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="photo-card">
+                    <div class="thumbnail-container">
+                        <i class="fas fa-image"></i>
+                        <div class="card-favorite-icon-old" onclick="toggleFavoriteOld(this)">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-title">未收藏图片</div>
+                        <div class="card-desc">
+                            <span class="status not-favorited">未收藏</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="note" style="background: #f8d7da; border-left-color: #dc3545;">
+                <strong style="color: #721c24;">缺点：</strong> 用户不悬停就看不到爱心图标，不知道可以收藏。已收藏的图片虽然会显示，但不够明显。
+            </div>
+        </div>
+
+        <!-- 对比说明 -->
+        <div class="test-section">
+            <h2>📊 样式对比</h2>
+            <div class="comparison">
+                <div class="comparison-item">
+                    <h3>✅ 新样式（半透明）</h3>
+                    <ul style="color: #2c3e50; line-height: 1.8;">
+                        <li>✓ 爱心图标始终可见（半透明）</li>
+                        <li>✓ 用户知道可以点击收藏</li>
+                        <li>✓ 已收藏的图片爱心完全显示</li>
+                        <li>✓ 悬停时爱心完全显示</li>
+                        <li>✓ 用户体验更好</li>
+                    </ul>
+                </div>
+                <div class="comparison-item">
+                    <h3>❌ 旧样式（完全隐藏）</h3>
+                    <ul style="color: #2c3e50; line-height: 1.8;">
+                        <li>✗ 爱心图标默认不可见</li>
+                        <li>✗ 用户不知道可以收藏</li>
+                        <li>✓ 已收藏的图片爱心会显示</li>
+                        <li>✓ 悬停时爱心会显示</li>
+                        <li>✗ 需要悬停才能发现功能</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 交互测试 -->
+        <div class="test-section">
+            <h2>🎯 交互测试</h2>
+            <p style="color: #7f8c8d; margin-bottom: 1rem;">
+                点击爱心图标可以切换收藏状态，观察样式变化。
+            </p>
+            <div class="controls">
+                <button class="btn btn-primary" onclick="resetAll()">
+                    <i class="fas fa-redo"></i> 重置所有状态
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleFavorite(icon) {
+            icon.classList.toggle('favorited');
+            const card = icon.closest('.photo-card');
+            const status = card.querySelector('.status');
+            if (icon.classList.contains('favorited')) {
+                status.textContent = '已收藏';
+                status.className = 'status favorited';
+            } else {
+                status.textContent = '未收藏';
+                status.className = 'status not-favorited';
+            }
+        }
+
+        function toggleFavoriteOld(icon) {
+            icon.classList.toggle('favorited');
+            const card = icon.closest('.photo-card');
+            const status = card.querySelector('.status');
+            if (icon.classList.contains('favorited')) {
+                status.textContent = '已收藏';
+                status.className = 'status favorited';
+            } else {
+                status.textContent = '未收藏';
+                status.className = 'status not-favorited';
+            }
+        }
+
+        function resetAll() {
+            document.querySelectorAll('.card-favorite-icon, .card-favorite-icon-old').forEach(icon => {
+                icon.classList.remove('favorited');
+            });
+            document.querySelectorAll('.status').forEach(status => {
+                status.textContent = '未收藏';
+                status.className = 'status not-favorited';
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+/**
+ * 图片选择样式
+ * 
+ * 包含复选框、选中状态、收藏图标等样式
+ */
+
+/* ==================== 图片卡片基础样式 ==================== */
+.image-card {
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.image-wrapper {
+    position: relative;
+    overflow: hidden;
+}
+
+/* ==================== 复选框样式 ==================== */
+.image-checkbox {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+/* 悬停时显示复选框 */
+.image-card:hover .image-checkbox {
+    opacity: 1;
+}
+
+/* 选中时始终显示复选框 */
+.image-card.selected .image-checkbox {
+    opacity: 1;
+}
+
+/* 隐藏原生复选框 */
+.checkbox-input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    width: 0;
+    height: 0;
+}
+
+/* 自定义复选框样式 */
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.checkbox-label:hover {
+    background: #fff;
+    border-color: #007bff;
+    transform: scale(1.1);
+}
+
+/* 复选框图标 */
+.checkbox-label i {
+    color: #fff;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+/* 选中状态的复选框 */
+.checkbox-input:checked + .checkbox-label {
+    background: #007bff;
+    border-color: #007bff;
+}
+
+.checkbox-input:checked + .checkbox-label i {
+    opacity: 1;
+}
+
+/* ==================== 选中状态视觉反馈 ==================== */
+.image-card.selected {
+    /* 蓝色边框 */
+    outline: 2px solid #007bff;
+    outline-offset: -2px;
+}
+
+.image-card.selected .image-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    /* 半透明蓝色背景覆盖层 */
+    background: rgba(0, 123, 255, 0.1);
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* ==================== 收藏图标样式 ==================== */
+.favorite-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 10;
+    width: 28px;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+}
+
+.favorite-badge i {
+    color: #ff4757;
+    font-size: 14px;
+    animation: heartbeat 1.5s ease-in-out infinite;
+}
+
+.favorite-badge:hover {
+    transform: scale(1.15);
+}
+
+/* 爱心跳动动画 */
+@keyframes heartbeat {
+    0%, 100% {
+        transform: scale(1);
+    }
+    10%, 30% {
+        transform: scale(1.1);
+    }
+    20%, 40% {
+        transform: scale(1);
+    }
+}
+
+/* ==================== 过渡动画 ==================== */
+.image-card,
+.image-checkbox,
+.checkbox-label,
+.favorite-badge {
+    transition: all 0.2s ease;
+}
+
+/* ==================== 响应式设计 ==================== */
+@media (max-width: 768px) {
+    /* 移动端始终显示复选框 */
+    .image-checkbox {
+        opacity: 1;
+    }
+    
+    .checkbox-label {
+        width: 28px;
+        height: 28px;
+    }
+    
+    .checkbox-label i {
+        font-size: 14px;
+    }
+    
+    .favorite-badge {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .favorite-badge i {
+        font-size: 16px;
+    }
+}
+
+/* ==================== 暗夜模式支持 ==================== */
+body.dark-mode .checkbox-label {
+    background: rgba(44, 62, 80, 0.9);
+    border-color: #4a5568;
+}
+
+body.dark-mode .checkbox-label:hover {
+    background: #34495e;
+    border-color: #007bff;
+}
+
+body.dark-mode .favorite-badge {
+    background: rgba(44, 62, 80, 0.95);
+}
+
+body.dark-mode .image-card.selected {
+    outline-color: #4a9eff;
+}
+
+body.dark-mode .image-card.selected .image-wrapper::after {
+    background: rgba(74, 158, 255, 0.15);
+}
+
+/* ==================== 批量操作对话框样式 ==================== */
+
+/* 对话框遮罩层 */
+.batch-dialog-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* 对话框容器 */
+.batch-dialog {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* 对话框头部 */
+.batch-dialog-header {
+    padding: 20px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.batch-dialog-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.batch-dialog-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.batch-dialog-close:hover {
+    background: #f3f4f6;
+    color: #1f2937;
+}
+
+/* 对话框主体 */
+.batch-dialog-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.batch-dialog-body p {
+    margin: 0 0 12px 0;
+    color: #4b5563;
+    line-height: 1.6;
+}
+
+.batch-dialog-warning {
+    color: #dc2626;
+    font-weight: 500;
+    margin-top: 12px;
+}
+
+/* 对话框底部 */
+.batch-dialog-footer {
+    padding: 16px 20px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+/* 按钮样式 */
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: #007bff;
+    color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #0056b3;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: #fff;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: #545b62;
+}
+
+.btn-danger {
+    background: #dc2626;
+    color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: #b91c1c;
+}
+
+/* ==================== 相册选择器样式 ==================== */
+.album-selector-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.album-selector-item {
+    padding: 12px 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.album-selector-item:hover {
+    border-color: #007bff;
+    background: #f0f9ff;
+}
+
+.album-selector-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.album-selector-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1f2937;
+}
+
+.album-selector-count {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* ==================== 进度对话框样式 ==================== */
+.batch-progress-dialog {
+    max-width: 400px;
+}
+
+.batch-progress-info {
+    margin-bottom: 16px;
+}
+
+.batch-progress-info p {
+    text-align: center;
+    font-size: 15px;
+    color: #4b5563;
+}
+
+.batch-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.batch-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #007bff, #0056b3);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.batch-progress-text {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #007bff;
+}
+
+/* ==================== 暗夜模式支持 ==================== */
+body.dark-mode .batch-dialog {
+    background: #1f2937;
+}
+
+body.dark-mode .batch-dialog-header {
+    border-bottom-color: #374151;
+}
+
+body.dark-mode .batch-dialog-header h3 {
+    color: #f9fafb;
+}
+
+body.dark-mode .batch-dialog-close {
+    color: #9ca3af;
+}
+
+body.dark-mode .batch-dialog-close:hover {
+    background: #374151;
+    color: #f9fafb;
+}
+
+body.dark-mode .batch-dialog-body p {
+    color: #d1d5db;
+}
+
+body.dark-mode .batch-dialog-warning {
+    color: #f87171;
+}
+
+body.dark-mode .batch-dialog-footer {
+    border-top-color: #374151;
+}
+
+body.dark-mode .album-selector-item {
+    border-color: #374151;
+}
+
+body.dark-mode .album-selector-item:hover {
+    border-color: #4a9eff;
+    background: #1e3a5f;
+}
+
+body.dark-mode .album-selector-name {
+    color: #f9fafb;
+}
+
+body.dark-mode .album-selector-count {
+    color: #9ca3af;
+}
+
+body.dark-mode .batch-progress-bar {
+    background: #374151;
+}
+
+body.dark-mode .batch-progress-text {
+    color: #4a9eff;
+}
+
+/* ==================== 响应式设计 ==================== */
+@media (max-width: 768px) {
+    .batch-dialog {
+        max-width: 95%;
+        width: 95%;
+    }
+    
+    .batch-dialog-header {
+        padding: 16px;
+    }
+    
+    .batch-dialog-body {
+        padding: 16px;
+    }
+    
+    .batch-dialog-footer {
+        padding: 12px 16px;
+        flex-direction: column-reverse;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+}

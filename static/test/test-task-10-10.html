@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务 10.10 测试 - 批量操作按钮事件绑定</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/batch-toolbar.css">
+    <link rel="stylesheet" href="../css/selection.css">
+    <style>
+        body {
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .test-result.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .test-result.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .test-result.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .test-controls {
+            margin: 20px 0;
+        }
+        .test-controls button {
+            margin: 5px;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .image-card {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .image-card.selected {
+            border-color: #007bff;
+            background-color: rgba(0, 123, 255, 0.1);
+        }
+        .image-card:hover {
+            border-color: #999;
+        }
+        .image-placeholder {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>任务 10.10 测试 - 批量操作按钮事件绑定</h1>
+
+    <div class="test-section">
+        <h2>测试说明</h2>
+        <p>本测试验证批量操作工具栏按钮是否正确绑定到 BatchOperations 实例的方法。</p>
+        <p><strong>测试步骤：</strong></p>
+        <ol>
+            <li>选择一张或多张图片（点击图片卡片）</li>
+            <li>批量操作工具栏应该显示</li>
+            <li>点击工具栏上的按钮，验证是否调用了正确的方法</li>
+        </ol>
+    </div>
+
+    <!-- 批量操作工具栏 -->
+    <div id="batch-toolbar" class="batch-toolbar" style="display: none;">
+        <div class="batch-toolbar-content">
+            <div class="batch-toolbar-left">
+                <span id="selected-count" class="selected-count">已选中 0 张图片</span>
+            </div>
+            <div class="batch-toolbar-right">
+                <button id="select-all-btn" class="batch-toolbar-btn" title="全选">
+                    <i class="fas fa-check-double"></i> 全选
+                </button>
+                <button id="deselect-all-btn" class="batch-toolbar-btn" title="取消全选">
+                    <i class="fas fa-times"></i> 取消全选
+                </button>
+                <button id="batch-copy-btn" class="batch-toolbar-btn batch-toolbar-btn-primary" title="批量复制">
+                    <i class="fas fa-copy"></i> 复制
+                </button>
+                <button id="batch-move-btn" class="batch-toolbar-btn batch-toolbar-btn-primary" title="批量移动">
+                    <i class="fas fa-arrows-alt"></i> 移动
+                </button>
+                <button id="batch-delete-images-btn" class="batch-toolbar-btn batch-toolbar-btn-danger" title="批量删除">
+                    <i class="fas fa-trash"></i> 删除
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>测试图片</h2>
+        <div class="image-grid" id="image-grid">
+            <!-- 图片卡片将通过 JavaScript 生成 -->
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>测试结果</h2>
+        <div id="test-results"></div>
+    </div>
+
+    <!-- 引入依赖脚本 -->
+    <script src="../js/api-client.js"></script>
+    <script src="../js/selection-manager.js"></script>
+    <script src="../js/batch-operations.js"></script>
+
+    <script>
+        // 测试日志
+        const testResults = document.getElementById('test-results');
+
+        function logTest(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            testResults.appendChild(div);
+            console.log(message);
+        }
+
+        // 模拟图片数据
+        const mockImages = [
+            { id: 1, name: '图片 1' },
+            { id: 2, name: '图片 2' },
+            { id: 3, name: '图片 3' },
+            { id: 4, name: '图片 4' },
+            { id: 5, name: '图片 5' },
+            { id: 6, name: '图片 6' }
+        ];
+
+        // 初始化 SelectionManager
+        const selectionManager = new SelectionManager();
+        selectionManager.setImageList(mockImages);
+
+        // 监听选中状态变化
+        selectionManager.on('selectionChanged', (data) => {
+            logTest(`选中状态变化: ${data.selectedCount} 张图片被选中`, 'info');
+            updateBatchToolbar(data.selectedCount);
+        });
+
+        // 创建模拟的 APIClient
+        class MockAPIClient {
+            async request(method, endpoint, data) {
+                logTest(`API 调用: ${method} ${endpoint}`, 'info');
+                logTest(`请求数据: ${JSON.stringify(data)}`, 'info');
+                
+                // 模拟 API 响应
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                if (endpoint.includes('/batch/delete')) {
+                    return {
+                        success: data.image_ids,
+                        failed: [],
+                        total: data.image_ids.length
+                    };
+                } else if (endpoint.includes('/batch/copy') || endpoint.includes('/batch/move')) {
+                    return {
+                        success: data.image_ids,
+                        failed: [],
+                        total: data.image_ids.length
+                    };
+                }
+                
+                return { success: true };
+            }
+        }
+
+        const apiClient = new MockAPIClient();
+
+        // 初始化 BatchOperations
+        const batchOperations = new BatchOperations(apiClient, selectionManager);
+
+        // 重写 BatchOperations 的方法以便测试
+        const originalBatchDelete = batchOperations.batchDelete.bind(batchOperations);
+        const originalBatchCopy = batchOperations.batchCopy.bind(batchOperations);
+        const originalBatchMove = batchOperations.batchMove.bind(batchOperations);
+
+        batchOperations.batchDelete = async function(imageIds) {
+            logTest(`✅ batchDelete 被调用，参数: [${imageIds.join(', ')}]`, 'success');
+            // 跳过确认对话框，直接返回
+            return { cancelled: false, success: imageIds };
+        };
+
+        batchOperations.batchCopy = async function(imageIds) {
+            logTest(`✅ batchCopy 被调用，参数: [${imageIds.join(', ')}]`, 'success');
+            // 跳过相册选择对话框，直接返回
+            return { cancelled: false, success: imageIds };
+        };
+
+        batchOperations.batchMove = async function(imageIds) {
+            logTest(`✅ batchMove 被调用，参数: [${imageIds.join(', ')}]`, 'success');
+            // 跳过相册选择对话框，直接返回
+            return { cancelled: false, success: imageIds };
+        };
+
+        // 更新批量操作工具栏显示
+        function updateBatchToolbar(selectedCount) {
+            const toolbar = document.getElementById('batch-toolbar');
+            const countDisplay = document.getElementById('selected-count');
+            
+            if (toolbar) {
+                if (selectedCount > 0) {
+                    toolbar.style.display = 'flex';
+                } else {
+                    toolbar.style.display = 'none';
+                }
+            }
+            
+            if (countDisplay) {
+                countDisplay.textContent = `已选中 ${selectedCount} 张图片`;
+            }
+        }
+
+        // 初始化批量操作工具栏事件（从 app.js 复制）
+        function initBatchToolbarEvents() {
+            logTest('开始绑定批量操作工具栏事件...', 'info');
+
+            // 全选按钮
+            const selectAllBtn = document.getElementById('select-all-btn');
+            if (selectAllBtn) {
+                selectAllBtn.addEventListener('click', () => {
+                    logTest('全选按钮被点击', 'info');
+                    if (selectionManager) {
+                        selectionManager.selectAll();
+                        logTest('✅ 调用 selectionManager.selectAll()', 'success');
+                    }
+                });
+                logTest('✅ 全选按钮事件已绑定', 'success');
+            } else {
+                logTest('❌ 未找到全选按钮', 'error');
+            }
+            
+            // 取消全选按钮
+            const deselectAllBtn = document.getElementById('deselect-all-btn');
+            if (deselectAllBtn) {
+                deselectAllBtn.addEventListener('click', () => {
+                    logTest('取消全选按钮被点击', 'info');
+                    if (selectionManager) {
+                        selectionManager.clearSelection();
+                        logTest('✅ 调用 selectionManager.clearSelection()', 'success');
+                    }
+                });
+                logTest('✅ 取消全选按钮事件已绑定', 'success');
+            } else {
+                logTest('❌ 未找到取消全选按钮', 'error');
+            }
+            
+            // 批量删除按钮
+            const batchDeleteBtn = document.getElementById('batch-delete-images-btn');
+            if (batchDeleteBtn) {
+                batchDeleteBtn.addEventListener('click', async () => {
+                    logTest('批量删除按钮被点击', 'info');
+                    if (!selectionManager || !batchOperations) {
+                        logTest('❌ selectionManager 或 batchOperations 未初始化', 'error');
+                        return;
+                    }
+                    
+                    const selectedImages = selectionManager.getSelectedImages();
+                    if (selectedImages.length === 0) {
+                        logTest('⚠️ 没有选中的图片', 'error');
+                        alert('请先选择要删除的图片');
+                        return;
+                    }
+                    
+                    logTest(`准备删除 ${selectedImages.length} 张图片: [${selectedImages.join(', ')}]`, 'info');
+                    
+                    try {
+                        await batchOperations.batchDelete(selectedImages);
+                    } catch (error) {
+                        logTest(`❌ 批量删除失败: ${error.message}`, 'error');
+                    }
+                });
+                logTest('✅ 批量删除按钮事件已绑定', 'success');
+            } else {
+                logTest('❌ 未找到批量删除按钮', 'error');
+            }
+            
+            // 批量复制按钮
+            const batchCopyBtn = document.getElementById('batch-copy-btn');
+            if (batchCopyBtn) {
+                batchCopyBtn.addEventListener('click', async () => {
+                    logTest('批量复制按钮被点击', 'info');
+                    if (!selectionManager || !batchOperations) {
+                        logTest('❌ selectionManager 或 batchOperations 未初始化', 'error');
+                        return;
+                    }
+                    
+                    const selectedImages = selectionManager.getSelectedImages();
+                    if (selectedImages.length === 0) {
+                        logTest('⚠️ 没有选中的图片', 'error');
+                        alert('请先选择要复制的图片');
+                        return;
+                    }
+                    
+                    logTest(`准备复制 ${selectedImages.length} 张图片: [${selectedImages.join(', ')}]`, 'info');
+                    
+                    try {
+                        await batchOperations.batchCopy(selectedImages);
+                    } catch (error) {
+                        logTest(`❌ 批量复制失败: ${error.message}`, 'error');
+                    }
+                });
+                logTest('✅ 批量复制按钮事件已绑定', 'success');
+            } else {
+                logTest('❌ 未找到批量复制按钮', 'error');
+            }
+            
+            // 批量移动按钮
+            const batchMoveBtn = document.getElementById('batch-move-btn');
+            if (batchMoveBtn) {
+                batchMoveBtn.addEventListener('click', async () => {
+                    logTest('批量移动按钮被点击', 'info');
+                    if (!selectionManager || !batchOperations) {
+                        logTest('❌ selectionManager 或 batchOperations 未初始化', 'error');
+                        return;
+                    }
+                    
+                    const selectedImages = selectionManager.getSelectedImages();
+                    if (selectedImages.length === 0) {
+                        logTest('⚠️ 没有选中的图片', 'error');
+                        alert('请先选择要移动的图片');
+                        return;
+                    }
+                    
+                    logTest(`准备移动 ${selectedImages.length} 张图片: [${selectedImages.join(', ')}]`, 'info');
+                    
+                    try {
+                        await batchOperations.batchMove(selectedImages);
+                    } catch (error) {
+                        logTest(`❌ 批量移动失败: ${error.message}`, 'error');
+                    }
+                });
+                logTest('✅ 批量移动按钮事件已绑定', 'success');
+            } else {
+                logTest('❌ 未找到批量移动按钮', 'error');
+            }
+            
+            logTest('批量操作工具栏事件绑定完成！', 'success');
+        }
+
+        // 渲染图片网格
+        function renderImageGrid() {
+            const grid = document.getElementById('image-grid');
+            grid.innerHTML = '';
+            
+            mockImages.forEach(image => {
+                const card = document.createElement('div');
+                card.className = 'image-card';
+                card.dataset.imageId = image.id;
+                
+                const isSelected = selectionManager.isSelected(image.id);
+                if (isSelected) {
+                    card.classList.add('selected');
+                }
+                
+                card.innerHTML = `
+                    <div class="image-placeholder">${image.id}</div>
+                    <p>${image.name}</p>
+                `;
+                
+                card.addEventListener('click', () => {
+                    selectionManager.toggleSelection(image.id);
+                    renderImageGrid(); // 重新渲染以更新选中状态
+                });
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            logTest('页面加载完成，开始初始化...', 'info');
+            renderImageGrid();
+            initBatchToolbarEvents();
+            logTest('初始化完成！请选择图片并测试批量操作按钮。', 'success');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片选择功能测试</title>
+    
+    <!-- 引入 Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- 引入选择样式 -->
+    <link rel="stylesheet" href="/static/css/selection.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .toolbar {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #0056b3;
+        }
+
+        .selection-count {
+            margin-left: auto;
+            font-weight: 600;
+            color: #007bff;
+        }
+
+        #image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .image-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+
+        .image-wrapper {
+            position: relative;
+            padding-bottom: 100%;
+            background: #f0f0f0;
+        }
+
+        .image-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-info {
+            padding: 12px;
+        }
+
+        .image-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .image-meta {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .test-info {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .test-info h3 {
+            margin-bottom: 10px;
+            color: #0056b3;
+        }
+
+        .test-info ul {
+            margin-left: 20px;
+        }
+
+        .test-info li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📸 图片选择功能测试</h1>
+        
+        <div class="test-info">
+            <h3>测试说明</h3>
+            <ul>
+                <li><strong>单击图片卡片</strong>：单选模式（清空其他选中）</li>
+                <li><strong>Ctrl + 点击</strong>：多选模式（切换选中状态）</li>
+                <li><strong>Shift + 点击</strong>：范围选择（选中区间内所有图片）</li>
+                <li><strong>点击复选框</strong>：切换选中状态</li>
+                <li><strong>悬停图片</strong>：显示复选框</li>
+                <li><strong>选中图片</strong>：显示蓝色边框和半透明覆盖层</li>
+            </ul>
+        </div>
+
+        <div class="toolbar">
+            <button class="btn" onclick="selectAll()">
+                <i class="fas fa-check-double"></i> 全选
+            </button>
+            <button class="btn" onclick="clearSelection()">
+                <i class="fas fa-times"></i> 取消全选
+            </button>
+            <button class="btn" onclick="loadImages()">
+                <i class="fas fa-sync"></i> 重新加载
+            </button>
+            <span class="selection-count" id="selectionCount">已选中 0 张图片</span>
+        </div>
+
+        <div id="image-grid">
+            <div class="empty-state">
+                <i class="fas fa-spinner fa-spin" style="font-size: 48px;"></i>
+                <p>加载中...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入脚本 -->
+    <script type="module">
+        // 导入 SelectionManager
+        import SelectionManager from '/static/js/selection-manager.js';
+
+        // 创建全局实例
+        window.selectionManager = new SelectionManager();
+
+        // 模拟图片数据
+        const mockImages = [
+            { id: 1, file_name: '图片 1.jpg', url: 'https://via.placeholder.com/300/FF6B6B/FFFFFF?text=Image+1', size: 1024000, uploaded_at: new Date().toISOString(), is_favorite: true },
+            { id: 2, file_name: '图片 2.jpg', url: 'https://via.placeholder.com/300/4ECDC4/FFFFFF?text=Image+2', size: 2048000, uploaded_at: new Date().toISOString(), is_favorite: false },
+            { id: 3, file_name: '图片 3.jpg', url: 'https://via.placeholder.com/300/45B7D1/FFFFFF?text=Image+3', size: 1536000, uploaded_at: new Date().toISOString(), is_favorite: false },
+            { id: 4, file_name: '图片 4.jpg', url: 'https://via.placeholder.com/300/FFA07A/FFFFFF?text=Image+4', size: 3072000, uploaded_at: new Date().toISOString(), is_favorite: true },
+            { id: 5, file_name: '图片 5.jpg', url: 'https://via.placeholder.com/300/98D8C8/FFFFFF?text=Image+5', size: 2560000, uploaded_at: new Date().toISOString(), is_favorite: false },
+            { id: 6, file_name: '图片 6.jpg', url: 'https://via.placeholder.com/300/F7DC6F/FFFFFF?text=Image+6', size: 1792000, uploaded_at: new Date().toISOString(), is_favorite: false },
+            { id: 7, file_name: '图片 7.jpg', url: 'https://via.placeholder.com/300/BB8FCE/FFFFFF?text=Image+7', size: 2304000, uploaded_at: new Date().toISOString(), is_favorite: true },
+            { id: 8, file_name: '图片 8.jpg', url: 'https://via.placeholder.com/300/85C1E2/FFFFFF?text=Image+8', size: 1920000, uploaded_at: new Date().toISOString(), is_favorite: false },
+        ];
+
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('zh-CN');
+        }
+
+        // 渲染图片
+        function renderImages(images) {
+            const container = document.getElementById('image-grid');
+            
+            if (images.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-folder-open" style="font-size: 48px;"></i><p>暂无图片</p></div>';
+                return;
+            }
+
+            container.innerHTML = images.map(image => `
+                <div class="image-card" data-image-id="${image.id}">
+                    <div class="image-wrapper">
+                        <!-- 复选框 -->
+                        <div class="image-checkbox">
+                            <input type="checkbox" 
+                                   id="checkbox-${image.id}" 
+                                   class="checkbox-input"
+                                   data-image-id="${image.id}">
+                            <label for="checkbox-${image.id}" class="checkbox-label">
+                                <i class="fas fa-check"></i>
+                            </label>
+                        </div>
+                        
+                        <!-- 收藏图标 -->
+                        ${image.is_favorite ? '<div class="favorite-badge"><i class="fas fa-heart"></i></div>' : ''}
+                        
+                        <img src="${image.url}" alt="${image.file_name}">
+                    </div>
+                    <div class="image-info">
+                        <div class="image-name" title="${image.file_name}">
+                            ${image.file_name}
+                        </div>
+                        <div class="image-meta">
+                            <span>${formatFileSize(image.size)}</span>
+                            <span>${formatDate(image.uploaded_at)}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 绑定事件
+            bindSelectionEvents(images);
+        }
+
+        // 绑定选择事件
+        function bindSelectionEvents(images) {
+            // 更新 selectionManager 的图片列表
+            selectionManager.setImageList(images);
+
+            // 绑定复选框点击事件
+            const checkboxes = document.querySelectorAll('.checkbox-input');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    e.stopPropagation();
+                    const imageId = parseInt(e.target.dataset.imageId);
+                    selectionManager.handleCheckboxChange(imageId);
+                });
+            });
+
+            // 绑定图片卡片点击事件（支持 Ctrl/Shift）
+            const imageCards = document.querySelectorAll('.image-card');
+            imageCards.forEach(card => {
+                card.addEventListener('click', (e) => {
+                    // 如果点击的是复选框，不处理
+                    if (e.target.closest('.checkbox-input') || e.target.closest('.checkbox-label')) {
+                        return;
+                    }
+
+                    const imageId = parseInt(card.dataset.imageId);
+                    selectionManager.handleClick(imageId, e);
+                });
+            });
+
+            // 监听选择状态变化，更新 UI
+            selectionManager.on('selectionChanged', updateSelectionUI);
+        }
+
+        // 更新选择状态的 UI
+        function updateSelectionUI() {
+            const imageCards = document.querySelectorAll('.image-card');
+            imageCards.forEach(card => {
+                const imageId = parseInt(card.dataset.imageId);
+                const isSelected = selectionManager.isSelected(imageId);
+                const checkbox = card.querySelector('.checkbox-input');
+
+                // 更新复选框状态
+                if (checkbox) {
+                    checkbox.checked = isSelected;
+                }
+
+                // 更新卡片选中样式
+                if (isSelected) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+
+            // 更新选中计数
+            const count = selectionManager.getSelectedCount();
+            document.getElementById('selectionCount').textContent = `已选中 ${count} 张图片`;
+        }
+
+        // 全选
+        window.selectAll = function() {
+            selectionManager.selectAll();
+        };
+
+        // 取消全选
+        window.clearSelection = function() {
+            selectionManager.clearSelection();
+        };
+
+        // 加载图片
+        window.loadImages = function() {
+            renderImages(mockImages);
+        };
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            loadImages();
+            console.log('✅ 图片选择功能测试页面已加载');
+            console.log('📝 使用说明：');
+            console.log('  - 单击图片卡片：单选');
+            console.log('  - Ctrl + 点击：多选');
+            console.log('  - Shift + 点击：范围选择');
+            console.log('  - 点击复选框：切换选中');
+        });
+    </script>
+</body>
+</html>

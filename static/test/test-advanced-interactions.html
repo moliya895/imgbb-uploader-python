@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高级交互功能测试 - ImgBB Gallery</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/selection.css">
+    <link rel="stylesheet" href="/static/css/batch-toolbar.css">
+    <link rel="stylesheet" href="/static/css/dialogs.css">
+    <link rel="stylesheet" href="/static/css/favorite.css">
+    <style>
+        body {
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        .test-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .test-button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .success {
+            color: #28a745;
+        }
+        .error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <h1>高级交互功能测试</h1>
+    <p>测试图片库的高级交互功能，包括多选、批量操作、收藏、滚轮导航和键盘快捷键。</p>
+
+    <!-- 测试 1: SelectionManager -->
+    <div class="test-section">
+        <h2>测试 1: SelectionManager（选择管理器）</h2>
+        <button class="test-button" onclick="testSelectionManager()">运行测试</button>
+        <div id="test1-result" class="test-result"></div>
+    </div>
+
+    <!-- 测试 2: FavoriteManager -->
+    <div class="test-section">
+        <h2>测试 2: FavoriteManager（收藏管理器）</h2>
+        <button class="test-button" onclick="testFavoriteManager()">运行测试</button>
+        <div id="test2-result" class="test-result"></div>
+    </div>
+
+    <!-- 测试 3: BatchOperations -->
+    <div class="test-section">
+        <h2>测试 3: BatchOperations（批量操作）</h2>
+        <button class="test-button" onclick="testBatchOperations()">运行测试</button>
+        <div id="test3-result" class="test-result"></div>
+    </div>
+
+    <!-- 测试 4: API Client 扩展 -->
+    <div class="test-section">
+        <h2>测试 4: API Client 扩展</h2>
+        <button class="test-button" onclick="testAPIClient()">运行测试</button>
+        <div id="test4-result" class="test-result"></div>
+    </div>
+
+    <!-- 测试 5: 键盘快捷键 -->
+    <div class="test-section">
+        <h2>测试 5: 键盘快捷键</h2>
+        <p>手动测试以下快捷键：</p>
+        <ul>
+            <li><kbd>Ctrl+A</kbd> - 全选</li>
+            <li><kbd>Escape</kbd> - 取消选中</li>
+            <li><kbd>Delete</kbd> - 删除选中</li>
+            <li><kbd>F</kbd> - 收藏/取消收藏</li>
+            <li><kbd>Shift+/</kbd> - 显示帮助</li>
+        </ul>
+        <button class="test-button" onclick="testKeyboardShortcuts()">测试快捷键注册</button>
+        <div id="test5-result" class="test-result"></div>
+    </div>
+
+    <!-- 测试 6: Modal Viewer 增强 -->
+    <div class="test-section">
+        <h2>测试 6: Modal Viewer 增强</h2>
+        <p>手动测试以下功能：</p>
+        <ul>
+            <li>滚轮向上/向下 - 上一张/下一张图片</li>
+            <li>Ctrl+滚轮 - 缩放图片</li>
+            <li>点击爱心按钮 - 收藏/取消收藏</li>
+        </ul>
+        <button class="test-button" onclick="testModalViewer()">打开测试图片</button>
+        <div id="test6-result" class="test-result"></div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/selection-manager.js"></script>
+    <script src="/static/js/favorite-manager.js"></script>
+    <script src="/static/js/batch-operations.js"></script>
+    <script src="/static/js/keyboard-handler.js"></script>
+    <script src="/static/js/modal-viewer.js"></script>
+
+    <script>
+        // 测试 1: SelectionManager
+        function testSelectionManager() {
+            const result = document.getElementById('test1-result');
+            try {
+                // 创建实例
+                const selectionManager = new SelectionManager();
+                
+                // 设置测试图片列表
+                const testImages = [
+                    { id: 1, name: 'image1.jpg' },
+                    { id: 2, name: 'image2.jpg' },
+                    { id: 3, name: 'image3.jpg' }
+                ];
+                selectionManager.setImageList(testImages);
+                
+                // 测试切换选中
+                selectionManager.toggleSelection(1);
+                if (!selectionManager.isSelected(1)) {
+                    throw new Error('toggleSelection 失败');
+                }
+                
+                // 测试全选
+                selectionManager.selectAll();
+                if (selectionManager.getSelectedCount() !== 3) {
+                    throw new Error('selectAll 失败');
+                }
+                
+                // 测试清空选中
+                selectionManager.clearSelection();
+                if (selectionManager.getSelectedCount() !== 0) {
+                    throw new Error('clearSelection 失败');
+                }
+                
+                // 测试范围选择
+                selectionManager.selectRange(0, 2);
+                if (selectionManager.getSelectedCount() !== 3) {
+                    throw new Error('selectRange 失败');
+                }
+                
+                result.innerHTML = '<span class="success">✓ 所有测试通过</span>';
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 测试 2: FavoriteManager
+        function testFavoriteManager() {
+            const result = document.getElementById('test2-result');
+            try {
+                // 创建 mock API client
+                const mockApiClient = {
+                    request: async (method, endpoint, data) => {
+                        return { success: true };
+                    }
+                };
+                
+                // 创建实例
+                const favoriteManager = new FavoriteManager(mockApiClient);
+                
+                // 测试缓存更新
+                favoriteManager.updateCache(1, true);
+                if (!favoriteManager.isFavorite(1)) {
+                    throw new Error('updateCache 失败');
+                }
+                
+                // 测试批量更新缓存
+                const testImages = [
+                    { id: 2, is_favorite: true },
+                    { id: 3, is_favorite: false }
+                ];
+                favoriteManager.batchUpdateCache(testImages);
+                if (!favoriteManager.isFavorite(2) || favoriteManager.isFavorite(3)) {
+                    throw new Error('batchUpdateCache 失败');
+                }
+                
+                // 测试清空缓存
+                favoriteManager.clearCache();
+                if (favoriteManager.getCacheSize() !== 0) {
+                    throw new Error('clearCache 失败');
+                }
+                
+                result.innerHTML = '<span class="success">✓ 所有测试通过</span>';
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 测试 3: BatchOperations
+        function testBatchOperations() {
+            const result = document.getElementById('test3-result');
+            try {
+                // 创建 mock API client
+                const mockApiClient = {
+                    request: async (method, endpoint, data) => {
+                        return { 
+                            success: data.image_ids || [],
+                            failed: [],
+                            total: data.image_ids ? data.image_ids.length : 0
+                        };
+                    },
+                    getAlbums: async () => {
+                        return {
+                            data: [
+                                { id: 1, name: 'Album 1', image_count: 10 },
+                                { id: 2, name: 'Album 2', image_count: 20 }
+                            ]
+                        };
+                    }
+                };
+                
+                // 创建 mock selection manager
+                const mockSelectionManager = {
+                    clearSelection: () => {},
+                    getSelectedImages: () => [1, 2, 3]
+                };
+                
+                // 创建实例
+                const batchOperations = new BatchOperations(mockApiClient, mockSelectionManager);
+                
+                // 测试最大批量大小
+                if (batchOperations.MAX_BATCH_SIZE !== 100) {
+                    throw new Error('MAX_BATCH_SIZE 不正确');
+                }
+                
+                // 测试 escapeHtml
+                const escaped = batchOperations.escapeHtml('<script>alert("xss")</script>');
+                if (escaped.includes('<script>')) {
+                    throw new Error('escapeHtml 失败');
+                }
+                
+                result.innerHTML = '<span class="success">✓ 所有测试通过</span>';
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 测试 4: API Client 扩展
+        function testAPIClient() {
+            const result = document.getElementById('test4-result');
+            try {
+                const apiClient = new APIClient();
+                
+                // 检查收藏 API 方法
+                if (typeof apiClient.addFavorite !== 'function') {
+                    throw new Error('addFavorite 方法不存在');
+                }
+                if (typeof apiClient.removeFavorite !== 'function') {
+                    throw new Error('removeFavorite 方法不存在');
+                }
+                if (typeof apiClient.getFavorites !== 'function') {
+                    throw new Error('getFavorites 方法不存在');
+                }
+                
+                // 检查批量操作 API 方法
+                if (typeof apiClient.batchDelete !== 'function') {
+                    throw new Error('batchDelete 方法不存在');
+                }
+                if (typeof apiClient.batchCopy !== 'function') {
+                    throw new Error('batchCopy 方法不存在');
+                }
+                if (typeof apiClient.batchMove !== 'function') {
+                    throw new Error('batchMove 方法不存在');
+                }
+                
+                result.innerHTML = '<span class="success">✓ 所有 API 方法已正确扩展</span>';
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 测试 5: 键盘快捷键
+        function testKeyboardShortcuts() {
+            const result = document.getElementById('test5-result');
+            try {
+                const keyboardHandler = new KeyboardHandler();
+                
+                // 测试注册快捷键
+                let testPassed = false;
+                keyboardHandler.register('Ctrl+T', () => {
+                    testPassed = true;
+                }, '测试快捷键', 'test');
+                
+                // 模拟按键事件
+                const event = new KeyboardEvent('keydown', {
+                    key: 'T',
+                    ctrlKey: true
+                });
+                keyboardHandler.handleKeyDown(event);
+                
+                if (!testPassed) {
+                    throw new Error('快捷键注册或触发失败');
+                }
+                
+                // 测试获取所有快捷键
+                const shortcuts = keyboardHandler.getAllShortcuts();
+                if (shortcuts.length === 0) {
+                    throw new Error('getAllShortcuts 失败');
+                }
+                
+                result.innerHTML = '<span class="success">✓ 键盘快捷键功能正常</span>';
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 测试 6: Modal Viewer
+        function testModalViewer() {
+            const result = document.getElementById('test6-result');
+            try {
+                const modalViewer = new ModalViewer();
+                
+                // 测试图片数据
+                const testImages = [
+                    { id: 1, url: 'https://via.placeholder.com/800x600/FF0000/FFFFFF?text=Image+1', name: 'Test Image 1' },
+                    { id: 2, url: 'https://via.placeholder.com/800x600/00FF00/FFFFFF?text=Image+2', name: 'Test Image 2' },
+                    { id: 3, url: 'https://via.placeholder.com/800x600/0000FF/FFFFFF?text=Image+3', name: 'Test Image 3' }
+                ];
+                
+                // 显示第一张图片
+                modalViewer.show(testImages[0], testImages, 0);
+                
+                result.innerHTML = '<span class="success">✓ Modal Viewer 已打开，请手动测试滚轮导航和收藏功能</span>';
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ 测试失败: ${error.message}</span>`;
+            }
+        }
+
+        // 页面加载完成后显示说明
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('高级交互功能测试页面已加载');
+            console.log('点击各个测试按钮运行自动化测试');
+        });
+    </script>
+</body>
+</html>

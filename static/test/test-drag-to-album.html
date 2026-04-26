@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拖拽功能测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .btn {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        pre {
+            background: #263238;
+            color: #aed581;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 拖拽功能测试</h1>
+
+    <div class="test-section">
+        <h2>1. 检查脚本加载</h2>
+        <div id="script-check"></div>
+        <button class="btn" onclick="checkScripts()">检查脚本</button>
+    </div>
+
+    <div class="test-section">
+        <h2>2. 检查图片卡片</h2>
+        <div id="card-check"></div>
+        <button class="btn" onclick="checkCards()">检查图片卡片</button>
+    </div>
+
+    <div class="test-section">
+        <h2>3. 检查拖拽属性</h2>
+        <div id="draggable-check"></div>
+        <button class="btn" onclick="checkDraggable()">检查拖拽属性</button>
+    </div>
+
+    <div class="test-section">
+        <h2>4. 检查事件监听器</h2>
+        <div id="listener-check"></div>
+        <button class="btn" onclick="checkListeners()">检查事件监听器</button>
+    </div>
+
+    <div class="test-section">
+        <h2>5. 手动启用拖拽</h2>
+        <div id="manual-enable"></div>
+        <button class="btn" onclick="manualEnable()">手动启用拖拽</button>
+    </div>
+
+    <div class="test-section">
+        <h2>6. 控制台日志</h2>
+        <div id="console-log"></div>
+        <button class="btn" onclick="showConsoleLog()">查看日志</button>
+    </div>
+
+    <div class="test-section">
+        <h2>7. 在 Gallery 页面中测试</h2>
+        <div class="status info">
+            <strong>⚠️ 重要提示：</strong><br>
+            这个测试页面需要在 Gallery 页面的控制台中运行才能检测到拖拽功能。<br><br>
+            <strong>正确的测试步骤：</strong><br>
+            1. 点击下面的按钮打开 Gallery 页面<br>
+            2. 在 Gallery 页面按 F12 打开控制台<br>
+            3. 在控制台输入 <code>debugDrag()</code> 查看拖拽功能状态<br>
+            4. 测试拖拽功能（选中图片 → 拖动到相册）
+        </div>
+        <button class="btn" onclick="window.open('http://localhost:8000/static/gallery.html', '_blank')">
+            打开 Gallery 页面
+        </button>
+    </div>
+    
+    <div class="test-section">
+        <h2>8. 快速测试命令</h2>
+        <div class="status info">
+            在 Gallery 页面的控制台中复制粘贴以下命令：
+        </div>
+        <pre>// 查看拖拽功能状态
+debugDrag();
+
+// 如果图片不可拖拽，手动启用
+window.dragToAlbum?.enableDraggable();
+
+// 查看选中的图片
+console.log('选中的图片:', window.selectionManager?.selectedImages);
+
+// 查看所有图片
+console.log('总图片数:', document.querySelectorAll('.photo-card').length);
+
+// 查看可拖拽的图片
+console.log('可拖拽图片数:', document.querySelectorAll('.photo-card[draggable="true"]').length);</pre>
+    </div>
+
+    <script>
+        let logs = [];
+
+        // 拦截 console.log
+        const originalLog = console.log;
+        console.log = function(...args) {
+            logs.push(args.join(' '));
+            originalLog.apply(console, args);
+        };
+
+        function showStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        function checkScripts() {
+            const checks = [];
+            
+            // 检查 DragToAlbum 类
+            if (typeof DragToAlbum !== 'undefined') {
+                checks.push('✓ DragToAlbum 类已加载');
+            } else {
+                checks.push('✗ DragToAlbum 类未加载');
+            }
+
+            // 检查 window.dragToAlbum 实例
+            if (window.dragToAlbum) {
+                checks.push('✓ window.dragToAlbum 实例已创建');
+            } else {
+                checks.push('✗ window.dragToAlbum 实例未创建');
+            }
+
+            // 检查依赖
+            if (window.selectionManager) {
+                checks.push('✓ selectionManager 已加载');
+            } else {
+                checks.push('✗ selectionManager 未加载');
+            }
+
+            if (window.batchOperations) {
+                checks.push('✓ batchOperations 已加载');
+            } else {
+                checks.push('✗ batchOperations 未加载');
+            }
+
+            const type = checks.some(c => c.startsWith('✗')) ? 'error' : 'success';
+            showStatus('script-check', checks.join('<br>'), type);
+        }
+
+        function checkCards() {
+            const cards = document.querySelectorAll('.photo-card');
+            const message = `找到 ${cards.length} 张图片卡片`;
+            
+            if (cards.length > 0) {
+                showStatus('card-check', message + '<br>✓ 图片卡片存在', 'success');
+            } else {
+                showStatus('card-check', message + '<br>✗ 没有图片卡片（请先打开 Gallery 页面）', 'error');
+            }
+        }
+
+        function checkDraggable() {
+            const cards = document.querySelectorAll('.photo-card');
+            const draggableCards = document.querySelectorAll('.photo-card[draggable="true"]');
+            
+            const message = `
+                总图片数: ${cards.length}<br>
+                可拖拽图片数: ${draggableCards.length}<br>
+                ${draggableCards.length === cards.length && cards.length > 0 ? '✓ 所有图片都可拖拽' : '✗ 部分图片不可拖拽'}
+            `;
+            
+            const type = draggableCards.length === cards.length && cards.length > 0 ? 'success' : 'error';
+            showStatus('draggable-check', message, type);
+        }
+
+        function checkListeners() {
+            const checks = [];
+            
+            // 检查 dragstart 监听器
+            checks.push('dragstart 事件监听器: ' + (document.ondragstart ? '✓ 已添加' : '✗ 未添加'));
+            
+            // 检查 dragend 监听器
+            checks.push('dragend 事件监听器: ' + (document.ondragend ? '✓ 已添加' : '✗ 未添加'));
+            
+            // 检查相册列表
+            const albumList = document.getElementById('album-list');
+            if (albumList) {
+                checks.push('✓ album-list 元素存在');
+            } else {
+                checks.push('✗ album-list 元素不存在');
+            }
+
+            showStatus('listener-check', checks.join('<br>'), 'info');
+        }
+
+        function manualEnable() {
+            if (window.dragToAlbum) {
+                window.dragToAlbum.enableDraggable();
+                showStatus('manual-enable', '✓ 已手动启用拖拽功能', 'success');
+                
+                // 重新检查
+                setTimeout(() => {
+                    checkDraggable();
+                }, 100);
+            } else {
+                showStatus('manual-enable', '✗ window.dragToAlbum 不存在', 'error');
+            }
+        }
+
+        function showConsoleLog() {
+            const logHtml = logs.length > 0 
+                ? '<pre>' + logs.join('\n') + '</pre>'
+                : '<div class="status info">暂无日志</div>';
+            
+            document.getElementById('console-log').innerHTML = logHtml;
+        }
+
+        // 自动运行检查
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                checkScripts();
+                checkCards();
+                checkDraggable();
+                checkListeners();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

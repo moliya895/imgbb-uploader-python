@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>收藏功能点击诊断</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        .result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .result.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .photo-card {
+            width: 200px;
+            height: 200px;
+            background: #ddd;
+            position: relative;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .card-favorite-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.3s;
+            z-index: 150;
+        }
+        .card-favorite-icon:hover {
+            opacity: 1;
+            transform: scale(1.15);
+        }
+        .card-favorite-icon.favorited {
+            opacity: 1;
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.9);
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 收藏功能点击诊断</h1>
+        
+        <div class="test-section">
+            <h2>1. 检查脚本加载状态</h2>
+            <button onclick="checkScriptLoading()">运行检查</button>
+            <div id="script-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. 检查全局对象</h2>
+            <button onclick="checkGlobalObjects()">运行检查</button>
+            <div id="global-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>3. 测试收藏图标点击</h2>
+            <div class="photo-card">
+                <div class="card-favorite-icon" id="testFavoriteIcon">
+                    <i class="fas fa-heart"></i>
+                </div>
+            </div>
+            <button onclick="testIconClick()">测试点击事件</button>
+            <div id="click-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>4. 检查事件绑定</h2>
+            <button onclick="checkEventBinding()">运行检查</button>
+            <div id="event-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>5. 模拟 API 调用</h2>
+            <button onclick="testAPICall()">测试 API</button>
+            <div id="api-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>6. 查看控制台日志</h2>
+            <p>打开浏览器开发者工具（F12），查看 Console 标签中的错误信息。</p>
+            <button onclick="generateTestLogs()">生成测试日志</button>
+        </div>
+    </div>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        // 1. 检查脚本加载状态
+        function checkScriptLoading() {
+            const resultDiv = document.getElementById('script-result');
+            let html = '';
+
+            // 检查脚本标签
+            const scripts = document.querySelectorAll('script[src]');
+            html += '<div class="result info"><strong>已加载的脚本：</strong><br>';
+            scripts.forEach(script => {
+                html += `- ${script.src}<br>`;
+            });
+            html += '</div>';
+
+            // 检查关键脚本
+            const requiredScripts = [
+                '/static/js/favorite-integration.js',
+                '/static/js/advanced-features-integration.js'
+            ];
+
+            requiredScripts.forEach(scriptPath => {
+                const exists = Array.from(scripts).some(s => s.src.includes(scriptPath));
+                if (exists) {
+                    html += `<div class="result success">✓ ${scriptPath} 已加载</div>`;
+                } else {
+                    html += `<div class="result error">✗ ${scriptPath} 未找到</div>`;
+                }
+            });
+
+            resultDiv.innerHTML = html;
+        }
+
+        // 2. 检查全局对象
+        function checkGlobalObjects() {
+            const resultDiv = document.getElementById('global-result');
+            let html = '';
+
+            // 检查 window.favoriteIntegration
+            if (typeof window.favoriteIntegration !== 'undefined') {
+                html += '<div class="result success">✓ window.favoriteIntegration 存在</div>';
+                html += '<pre>' + JSON.stringify({
+                    type: typeof window.favoriteIntegration,
+                    constructor: window.favoriteIntegration?.constructor?.name,
+                    methods: Object.getOwnPropertyNames(Object.getPrototypeOf(window.favoriteIntegration))
+                }, null, 2) + '</pre>';
+            } else {
+                html += '<div class="result error">✗ window.favoriteIntegration 不存在</div>';
+            }
+
+            // 检查其他全局对象
+            const globalObjects = ['allImages', 'currentAlbumId', 'renderGallery'];
+            globalObjects.forEach(obj => {
+                if (typeof window[obj] !== 'undefined') {
+                    html += `<div class="result success">✓ window.${obj} 存在 (${typeof window[obj]})</div>`;
+                } else {
+                    html += `<div class="result error">✗ window.${obj} 不存在</div>`;
+                }
+            });
+
+            resultDiv.innerHTML = html;
+        }
+
+        // 3. 测试图标点击
+        function testIconClick() {
+            const resultDiv = document.getElementById('click-result');
+            const icon = document.getElementById('testFavoriteIcon');
+            let html = '';
+
+            // 添加点击事件监听器
+            icon.onclick = function(e) {
+                e.stopPropagation();
+                html += '<div class="result success">✓ 点击事件触发成功！</div>';
+                html += `<div class="result info">事件对象: ${JSON.stringify({
+                    type: e.type,
+                    target: e.target.className,
+                    currentTarget: e.currentTarget.className
+                })}</div>`;
+                resultDiv.innerHTML = html;
+                
+                // 切换收藏状态
+                icon.classList.toggle('favorited');
+            };
+
+            html += '<div class="result info">已绑定点击事件，请点击上方的爱心图标</div>';
+            resultDiv.innerHTML = html;
+        }
+
+        // 4. 检查事件绑定
+        function checkEventBinding() {
+            const resultDiv = document.getElementById('event-result');
+            let html = '';
+
+            // 检查 gallery.html 中的收藏图标
+            const favoriteIcons = document.querySelectorAll('.card-favorite-icon');
+            html += `<div class="result info">找到 ${favoriteIcons.length} 个收藏图标</div>`;
+
+            favoriteIcons.forEach((icon, index) => {
+                const hasOnclick = icon.onclick !== null;
+                const hasEventListener = icon.hasAttribute('data-has-listener');
+                
+                if (hasOnclick) {
+                    html += `<div class="result success">✓ 图标 ${index + 1} 有 onclick 事件</div>`;
+                } else {
+                    html += `<div class="result error">✗ 图标 ${index + 1} 没有 onclick 事件</div>`;
+                }
+            });
+
+            resultDiv.innerHTML = html;
+        }
+
+        // 5. 测试 API 调用
+        async function testAPICall() {
+            const resultDiv = document.getElementById('api-result');
+            let html = '<div class="result info">正在测试 API...</div>';
+            resultDiv.innerHTML = html;
+
+            try {
+                // 测试获取收藏列表
+                const response = await fetch('/api/images/favorites?page=1&page_size=10');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    html = '<div class="result success">✓ API 调用成功</div>';
+                    html += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                } else {
+                    html = `<div class="result error">✗ API 返回错误: ${response.status} ${response.statusText}</div>`;
+                }
+            } catch (error) {
+                html = `<div class="result error">✗ API 调用失败: ${error.message}</div>`;
+            }
+
+            resultDiv.innerHTML = html;
+        }
+
+        // 6. 生成测试日志
+        function generateTestLogs() {
+            console.group('🔍 收藏功能诊断');
+            
+            console.log('1. window.favoriteIntegration:', window.favoriteIntegration);
+            console.log('2. typeof favoriteIntegration:', typeof window.favoriteIntegration);
+            
+            if (window.favoriteIntegration) {
+                console.log('3. favoriteIntegration.toggleCardFavorite:', window.favoriteIntegration.toggleCardFavorite);
+                console.log('4. favoriteIntegration.isFavorite:', window.favoriteIntegration.isFavorite);
+                console.log('5. favoriteIntegration.favoriteCache:', window.favoriteIntegration.favoriteCache);
+            }
+            
+            console.log('6. 收藏图标数量:', document.querySelectorAll('.card-favorite-icon').length);
+            
+            const icons = document.querySelectorAll('.card-favorite-icon');
+            icons.forEach((icon, i) => {
+                console.log(`7.${i + 1} 图标 onclick:`, icon.onclick);
+            });
+            
+            console.groupEnd();
+            
+            alert('测试日志已输出到控制台，请按 F12 查看 Console 标签');
+        }
+
+        // 页面加载时自动运行基本检查
+        window.addEventListener('load', () => {
+            console.log('诊断页面已加载');
+            setTimeout(() => {
+                checkScriptLoading();
+                checkGlobalObjects();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

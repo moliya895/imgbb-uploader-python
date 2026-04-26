@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>简单测试 - ImgBB Gallery</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .btn { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .btn:hover { background: #0056b3; }
+        #result { margin-top: 20px; padding: 10px; background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>ImgBB Gallery - 简单测试</h1>
+    
+    <h2>1. 测试文件选择</h2>
+    <button class="btn" onclick="document.getElementById('fileInput').click()">选择文件</button>
+    <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+    
+    <h2>2. 测试 API 连接</h2>
+    <button class="btn" onclick="testAPI()">测试 API</button>
+    
+    <h2>3. 测试结果</h2>
+    <div id="result">等待测试...</div>
+
+    <script>
+        const result = document.getElementById('result');
+        const fileInput = document.getElementById('fileInput');
+
+        // 文件选择事件
+        fileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            result.innerHTML = `<p style="color: green;">✅ 选中了 ${files.length} 个文件：</p>`;
+            files.forEach(file => {
+                result.innerHTML += `<p>- ${file.name} (${(file.size / 1024).toFixed(1)} KB)</p>`;
+            });
+        });
+
+        // 测试 API
+        async function testAPI() {
+            result.innerHTML = '<p>正在测试 API...</p>';
+            
+            try {
+                // 测试健康检查
+                const healthRes = await fetch('/health');
+                const healthData = await healthRes.json();
+                result.innerHTML += `<p style="color: green;">✅ 健康检查: ${healthData.status}</p>`;
+                
+                // 测试相册列表
+                const albumsRes = await fetch('/api/albums');
+                const albumsData = await albumsRes.json();
+                result.innerHTML += `<p style="color: green;">✅ 相册列表: ${albumsData.total} 个相册</p>`;
+                
+                // 测试统计信息
+                const statsRes = await fetch('/api/stats');
+                const statsData = await statsRes.json();
+                result.innerHTML += `<p style="color: green;">✅ 统计信息: ${statsData.data.total_images} 张图片</p>`;
+                
+                result.innerHTML += '<p style="color: green; font-weight: bold;">✅ 所有 API 测试通过！</p>';
+            } catch (error) {
+                result.innerHTML += `<p style="color: red;">❌ API 测试失败: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

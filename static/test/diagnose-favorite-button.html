@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>收藏按钮诊断工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .diagnostic-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .code-block {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            background: #667eea;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .icon-test {
+            font-size: 24px;
+            padding: 10px;
+            display: inline-block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f5f5f5;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 收藏按钮诊断工具</h1>
+    <p>此工具将帮助你诊断收藏按钮不显示的问题</p>
+
+    <div class="diagnostic-section">
+        <h2>1. Font Awesome 加载检查</h2>
+        <div id="fontAwesomeCheck"></div>
+        <div class="icon-test">
+            <i class="fas fa-heart"></i> 实心心形
+            <i class="far fa-heart"></i> 空心心形
+            <i class="fas fa-check"></i> 对勾
+        </div>
+    </div>
+
+    <div class="diagnostic-section">
+        <h2>2. CSS 样式检查</h2>
+        <div id="cssCheck"></div>
+    </div>
+
+    <div class="diagnostic-section">
+        <h2>3. 模拟图片卡片</h2>
+        <p>这是一个模拟的图片卡片，应该在右上角显示收藏图标：</p>
+        <div style="width: 300px; height: 300px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; position: relative; margin: 20px 0;">
+            <div class="card-favorite-icon" style="position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; background: rgba(0, 0, 0, 0.6); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; cursor: pointer; opacity: 0.7; z-index: 10;">
+                <i class="fas fa-heart"></i>
+            </div>
+        </div>
+        <div id="cardCheck"></div>
+    </div>
+
+    <div class="diagnostic-section">
+        <h2>4. JavaScript 检查</h2>
+        <button onclick="runJavaScriptCheck()">运行 JavaScript 检查</button>
+        <div id="jsCheck"></div>
+    </div>
+
+    <div class="diagnostic-section">
+        <h2>5. 网络请求检查</h2>
+        <button onclick="checkNetworkRequests()">检查网络请求</button>
+        <div id="networkCheck"></div>
+    </div>
+
+    <div class="diagnostic-section">
+        <h2>6. 解决方案建议</h2>
+        <div id="solutions"></div>
+    </div>
+
+    <script>
+        const issues = [];
+
+        // 1. 检查 Font Awesome
+        function checkFontAwesome() {
+            const testIcon = document.querySelector('.fas.fa-heart');
+            const computedStyle = window.getComputedStyle(testIcon);
+            const fontFamily = computedStyle.fontFamily;
+            
+            const checkDiv = document.getElementById('fontAwesomeCheck');
+            
+            if (fontFamily.includes('Font Awesome')) {
+                checkDiv.innerHTML = `
+                    <div class="status success">
+                        ✓ Font Awesome 已正确加载
+                    </div>
+                    <div class="code-block">
+                        字体族: ${fontFamily}<br>
+                        CDN: https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css
+                    </div>
+                `;
+            } else {
+                issues.push('Font Awesome 未正确加载');
+                checkDiv.innerHTML = `
+                    <div class="status error">
+                        ✗ Font Awesome 可能未正确加载
+                    </div>
+                    <div class="code-block">
+                        当前字体族: ${fontFamily}<br>
+                        预期字体族: Font Awesome 6 Free
+                    </div>
+                `;
+            }
+        }
+
+        // 2. 检查 CSS 样式
+        function checkCSS() {
+            const checkDiv = document.getElementById('cssCheck');
+            const testCard = document.querySelector('.card-favorite-icon');
+            
+            if (testCard) {
+                const styles = window.getComputedStyle(testCard);
+                checkDiv.innerHTML = `
+                    <div class="status success">
+                        ✓ CSS 样式已应用
+                    </div>
+                    <table>
+                        <tr><th>属性</th><th>值</th></tr>
+                        <tr><td>position</td><td>${styles.position}</td></tr>
+                        <tr><td>top</td><td>${styles.top}</td></tr>
+                        <tr><td>right</td><td>${styles.right}</td></tr>
+                        <tr><td>width</td><td>${styles.width}</td></tr>
+                        <tr><td>height</td><td>${styles.height}</td></tr>
+                        <tr><td>opacity</td><td>${styles.opacity}</td></tr>
+                        <tr><td>z-index</td><td>${styles.zIndex}</td></tr>
+                        <tr><td>display</td><td>${styles.display}</td></tr>
+                    </table>
+                `;
+            } else {
+                issues.push('CSS 样式未找到');
+                checkDiv.innerHTML = `
+                    <div class="status error">
+                        ✗ 未找到 .card-favorite-icon 元素
+                    </div>
+                `;
+            }
+        }
+
+        // 3. 检查卡片
+        function checkCard() {
+            const checkDiv = document.getElementById('cardCheck');
+            const icon = document.querySelector('.card-favorite-icon');
+            
+            if (icon) {
+                const rect = icon.getBoundingClientRect();
+                checkDiv.innerHTML = `
+                    <div class="status success">
+                        ✓ 收藏图标已渲染
+                    </div>
+                    <div class="code-block">
+                        位置: (${Math.round(rect.left)}, ${Math.round(rect.top)})<br>
+                        尺寸: ${Math.round(rect.width)} x ${Math.round(rect.height)}<br>
+                        可见: ${rect.width > 0 && rect.height > 0 ? '是' : '否'}
+                    </div>
+                `;
+            } else {
+                issues.push('收藏图标未渲染');
+                checkDiv.innerHTML = `
+                    <div class="status error">
+                        ✗ 收藏图标未找到
+                    </div>
+                `;
+            }
+        }
+
+        // 4. JavaScript 检查
+        function runJavaScriptCheck() {
+            const checkDiv = document.getElementById('jsCheck');
+            const results = [];
+            
+            // 检查全局对象
+            results.push({
+                name: 'window.favoriteIntegration',
+                exists: typeof window.favoriteIntegration !== 'undefined',
+                type: typeof window.favoriteIntegration
+            });
+            
+            results.push({
+                name: 'window.selectionManager',
+                exists: typeof window.selectionManager !== 'undefined',
+                type: typeof window.selectionManager
+            });
+            
+            results.push({
+                name: 'window.batchOperations',
+                exists: typeof window.batchOperations !== 'undefined',
+                type: typeof window.batchOperations
+            });
+            
+            let html = '<table><tr><th>对象</th><th>状态</th><th>类型</th></tr>';
+            results.forEach(r => {
+                const status = r.exists ? '✓ 存在' : '✗ 不存在';
+                const statusClass = r.exists ? 'success' : 'error';
+                html += `<tr><td>${r.name}</td><td class="status ${statusClass}">${status}</td><td>${r.type}</td></tr>`;
+                
+                if (!r.exists) {
+                    issues.push(`${r.name} 未初始化`);
+                }
+            });
+            html += '</table>';
+            
+            checkDiv.innerHTML = html;
+        }
+
+        // 5. 网络请求检查
+        async function checkNetworkRequests() {
+            const checkDiv = document.getElementById('networkCheck');
+            checkDiv.innerHTML = '<div class="status warning">正在检查...</div>';
+            
+            try {
+                // 检查 Font Awesome CDN
+                const faResponse = await fetch('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css', { method: 'HEAD' });
+                
+                let html = '<table><tr><th>资源</th><th>状态</th></tr>';
+                html += `<tr><td>Font Awesome CDN</td><td class="status ${faResponse.ok ? 'success' : 'error'}">${faResponse.status} ${faResponse.statusText}</td></tr>`;
+                html += '</table>';
+                
+                if (!faResponse.ok) {
+                    issues.push('Font Awesome CDN 无法访问');
+                }
+                
+                checkDiv.innerHTML = html;
+            } catch (error) {
+                checkDiv.innerHTML = `<div class="status error">✗ 网络请求失败: ${error.message}</div>`;
+                issues.push('网络连接问题');
+            }
+        }
+
+        // 6. 生成解决方案
+        function generateSolutions() {
+            const solutionsDiv = document.getElementById('solutions');
+            
+            if (issues.length === 0) {
+                solutionsDiv.innerHTML = `
+                    <div class="status success">
+                        ✓ 所有检查通过！收藏按钮应该正常显示。
+                    </div>
+                    <p>如果你仍然看不到收藏按钮，请尝试：</p>
+                    <ul>
+                        <li>刷新页面（Ctrl+F5 强制刷新）</li>
+                        <li>清除浏览器缓存</li>
+                        <li>检查浏览器控制台是否有错误</li>
+                    </ul>
+                `;
+            } else {
+                let html = '<div class="status error">发现以下问题：</div><ul>';
+                issues.forEach(issue => {
+                    html += `<li>${issue}</li>`;
+                });
+                html += '</ul>';
+                
+                html += '<h3>解决方案：</h3>';
+                
+                if (issues.some(i => i.includes('Font Awesome'))) {
+                    html += `
+                        <div class="code-block">
+                            <strong>问题：Font Awesome 未加载</strong><br>
+                            解决方案：<br>
+                            1. 检查网络连接<br>
+                            2. 确认 CDN 链接正确：<br>
+                            &lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"&gt;<br>
+                            3. 尝试使用其他 CDN 或本地文件
+                        </div>
+                    `;
+                }
+                
+                if (issues.some(i => i.includes('未初始化'))) {
+                    html += `
+                        <div class="code-block">
+                            <strong>问题：JavaScript 对象未初始化</strong><br>
+                            解决方案：<br>
+                            1. 确认 favorite-integration.js 已正确加载<br>
+                            2. 检查浏览器控制台是否有 JavaScript 错误<br>
+                            3. 确认脚本加载顺序正确
+                        </div>
+                    `;
+                }
+                
+                solutionsDiv.innerHTML = html;
+            }
+        }
+
+        // 页面加载时运行所有检查
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                checkFontAwesome();
+                checkCSS();
+                checkCard();
+                generateSolutions();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

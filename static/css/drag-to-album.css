@@ -1,0 +1,127 @@
+/**
+ * 拖拽到相册功能样式
+ */
+
+/* 拖拽中的图片卡片 */
+.photo-card.dragging {
+    opacity: 0.5;
+    transform: scale(0.95);
+    cursor: grabbing !important;
+}
+
+/* 拖拽预览 */
+.drag-preview {
+    position: fixed;
+    background: rgba(102, 126, 234, 0.9);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+    z-index: 10000;
+}
+
+.drag-preview-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.drag-preview-content i {
+    font-size: 18px;
+}
+
+/* 拖拽悬停在相册上的样式 */
+.album-item.drag-over {
+    background: rgba(102, 126, 234, 0.1) !important;
+    border-left: 4px solid #667eea !important;
+    transform: translateX(4px);
+    transition: all 0.2s ease;
+}
+
+/* 暗夜模式 */
+body.dark-mode .album-item.drag-over {
+    background: rgba(102, 126, 234, 0.2) !important;
+}
+
+/* 可拖拽的图片卡片光标 */
+.photo-card[draggable="true"] {
+    cursor: grab;
+}
+
+.photo-card[draggable="true"]:active {
+    cursor: grabbing;
+}
+
+/* 拖拽提示 */
+.drag-hint {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 9999;
+    animation: fadeInUp 0.3s ease;
+    pointer-events: none;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 20px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+/* 拖拽时禁用相册的其他交互 */
+.album-item.drag-disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+/* 特殊相册（收藏、全部图片）在拖拽时的样式 */
+.favorite-album.drag-over,
+.all-images-album.drag-over {
+    background: rgba(220, 53, 69, 0.1) !important;
+    border-left: 4px solid #dc3545 !important;
+}
+
+/* 拖拽时的动画效果 */
+.album-item {
+    transition: all 0.2s ease;
+}
+
+.album-item.drag-over::after {
+    content: '📥 放置到这里';
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: #667eea;
+    font-weight: 600;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* 暗夜模式下的拖拽提示 */
+body.dark-mode .album-item.drag-over::after {
+    color: #a5b4fc;
+}

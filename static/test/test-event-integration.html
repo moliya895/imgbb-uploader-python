@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>事件系统集成测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .event-log {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .event-log-item {
+            padding: 4px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .event-log-item:last-child {
+            border-bottom: none;
+        }
+        .event-type {
+            font-weight: bold;
+            color: #0066cc;
+        }
+        .event-data {
+            color: #666;
+        }
+        button {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background: #0052a3;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <h1>任务 21：事件系统集成测试</h1>
+
+    <div class="test-section">
+        <h2>测试状态</h2>
+        <div id="test-status" class="status info">准备测试...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>21.1 SelectionManager 选中变化事件监听</h2>
+        <p>测试选中状态变化时是否触发事件并更新 UI</p>
+        <button onclick="testSelectionChanged()">触发选中变化</button>
+        <div id="selection-log" class="event-log"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>21.2 FavoriteManager 收藏变化事件监听</h2>
+        <p>测试收藏状态变化时是否触发事件并更新图标</p>
+        <button onclick="testFavoriteChanged()">触发收藏变化</button>
+        <div id="favorite-log" class="event-log"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>21.3 批量操作完成事件监听</h2>
+        <p>测试批量操作完成时是否刷新列表并清空选中</p>
+        <button onclick="testBatchOperationCompleted('delete')">触发批量删除完成</button>
+        <button onclick="testBatchOperationCompleted('move')">触发批量移动完成</button>
+        <button onclick="testBatchOperationCompleted('copy')">触发批量复制完成</button>
+        <div id="batch-log" class="event-log"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>21.4 图片删除后更新选中状态</h2>
+        <p>测试图片删除后是否从 SelectionManager 中移除</p>
+        <button onclick="testImageDeleted()">触发图片删除</button>
+        <div id="delete-log" class="event-log"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>21.5 图片移动后更新选中状态</h2>
+        <p>测试图片移动后是否从 SelectionManager 中移除</p>
+        <button onclick="testImageMoved()">触发图片移动</button>
+        <div id="move-log" class="event-log"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>21.6 收藏状态变化后更新 UI</h2>
+        <p>测试收藏状态变化后是否更新图片卡片的视觉状态</p>
+        <button onclick="testUpdateFavoriteIcon()">测试更新收藏图标</button>
+        <div id="ui-log" class="event-log"></div>
+        <div id="test-image-card" class="image-card" data-image-id="999" style="width: 200px; height: 200px; border: 1px solid #ddd; position: relative; margin-top: 10px;">
+            <div class="image-wrapper" style="width: 100%; height: 100%; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                测试图片卡片
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载必要的脚本 -->
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/selection-manager.js"></script>
+    <script src="/static/js/favorite-manager.js"></script>
+    <script src="/static/js/batch-operations.js"></script>
+
+    <script>
+        // 初始化日志函数
+        function logEvent(logId, eventType, data) {
+            const logElement = document.getElementById(logId);
+            const logItem = document.createElement('div');
+            logItem.className = 'event-log-item';
+            logItem.innerHTML = `
+                <span class="event-type">[${new Date().toLocaleTimeString()}] ${eventType}</span>
+                <span class="event-data">${JSON.stringify(data)}</span>
+            `;
+            logElement.insertBefore(logItem, logElement.firstChild);
+        }
+
+        // 初始化测试环境
+        let selectionManager, favoriteManager, batchOperations;
+
+        try {
+            // 创建 API 客户端实例
+            const apiClient = new APIClient('/api');
+            
+            // 创建管理器实例
+            selectionManager = new SelectionManager();
+            favoriteManager = new FavoriteManager(apiClient);
+            batchOperations = new BatchOperations(apiClient, selectionManager);
+
+            // 设置测试图片列表
+            const testImages = [
+                { id: 1, file_name: 'test1.jpg', is_favorite: false },
+                { id: 2, file_name: 'test2.jpg', is_favorite: true },
+                { id: 3, file_name: 'test3.jpg', is_favorite: false }
+            ];
+            selectionManager.setImageList(testImages);
+            favoriteManager.batchUpdateCache(testImages);
+
+            // 21.1: 监听 SelectionManager 选中变化事件
+            selectionManager.on('selectionChanged', (data) => {
+                logEvent('selection-log', 'selectionChanged', data);
+                console.log('✅ 21.1: SelectionManager 选中变化事件触发', data);
+            });
+
+            // 21.2: 监听 FavoriteManager 收藏变化事件
+            favoriteManager.on('favoriteChanged', (data) => {
+                logEvent('favorite-log', 'favoriteChanged', data);
+                console.log('✅ 21.2: FavoriteManager 收藏变化事件触发', data);
+            });
+
+            // 21.3: 监听批量操作完成事件
+            document.addEventListener('batchOperationCompleted', (e) => {
+                logEvent('batch-log', 'batchOperationCompleted', e.detail);
+                console.log('✅ 21.3: 批量操作完成事件触发', e.detail);
+            });
+
+            // 21.4: 监听图片删除事件
+            document.addEventListener('imageDeleted', (e) => {
+                logEvent('delete-log', 'imageDeleted', e.detail);
+                console.log('✅ 21.4: 图片删除事件触发', e.detail);
+                
+                // 验证是否从 SelectionManager 中移除
+                const imageId = e.detail.imageId;
+                const isStillSelected = selectionManager.isSelected(imageId);
+                logEvent('delete-log', 'isStillSelected', { imageId, isStillSelected });
+            });
+
+            // 21.5: 监听图片移动事件
+            document.addEventListener('imageMoved', (e) => {
+                logEvent('move-log', 'imageMoved', e.detail);
+                console.log('✅ 21.5: 图片移动事件触发', e.detail);
+                
+                // 验证是否从 SelectionManager 中移除
+                const imageId = e.detail.imageId;
+                const isStillSelected = selectionManager.isSelected(imageId);
+                logEvent('move-log', 'isStillSelected', { imageId, isStillSelected });
+            });
+
+            document.getElementById('test-status').textContent = '✅ 所有事件监听器已注册成功';
+            document.getElementById('test-status').className = 'status success';
+        } catch (error) {
+            document.getElementById('test-status').textContent = '❌ 初始化失败: ' + error.message;
+            document.getElementById('test-status').className = 'status error';
+            console.error('初始化失败:', error);
+        }
+
+        // 测试函数
+        function testSelectionChanged() {
+            try {
+                // 选中图片 1
+                selectionManager.toggleSelection(1);
+                // 选中图片 2
+                selectionManager.toggleSelection(2);
+                // 取消选中图片 1
+                selectionManager.toggleSelection(1);
+            } catch (error) {
+                logEvent('selection-log', 'ERROR', { message: error.message });
+            }
+        }
+
+        function testFavoriteChanged() {
+            try {
+                // 模拟收藏变化（不调用 API，直接触发事件）
+                favoriteManager.emit('favoriteChanged', { imageId: 1, isFavorite: true });
+                setTimeout(() => {
+                    favoriteManager.emit('favoriteChanged', { imageId: 2, isFavorite: false });
+                }, 500);
+            } catch (error) {
+                logEvent('favorite-log', 'ERROR', { message: error.message });
+            }
+        }
+
+        function testBatchOperationCompleted(operation) {
+            try {
+                const event = new CustomEvent('batchOperationCompleted', {
+                    detail: { operation }
+                });
+                document.dispatchEvent(event);
+            } catch (error) {
+                logEvent('batch-log', 'ERROR', { message: error.message });
+            }
+        }
+
+        function testImageDeleted() {
+            try {
+                // 先选中图片 1
+                selectionManager.toggleSelection(1);
+                logEvent('delete-log', 'beforeDelete', { 
+                    selectedImages: selectionManager.getSelectedImages() 
+                });
+                
+                // 触发删除事件
+                setTimeout(() => {
+                    const event = new CustomEvent('imageDeleted', {
+                        detail: { imageId: 1 }
+                    });
+                    document.dispatchEvent(event);
+                    
+                    // 验证结果
+                    setTimeout(() => {
+                        logEvent('delete-log', 'afterDelete', { 
+                            selectedImages: selectionManager.getSelectedImages() 
+                        });
+                    }, 100);
+                }, 500);
+            } catch (error) {
+                logEvent('delete-log', 'ERROR', { message: error.message });
+            }
+        }
+
+        function testImageMoved() {
+            try {
+                // 先选中图片 2
+                selectionManager.toggleSelection(2);
+                logEvent('move-log', 'beforeMove', { 
+                    selectedImages: selectionManager.getSelectedImages() 
+                });
+                
+                // 触发移动事件
+                setTimeout(() => {
+                    const event = new CustomEvent('imageMoved', {
+                        detail: { imageId: 2 }
+                    });
+                    document.dispatchEvent(event);
+                    
+                    // 验证结果
+                    setTimeout(() => {
+                        logEvent('move-log', 'afterMove', { 
+                            selectedImages: selectionManager.getSelectedImages() 
+                        });
+                    }, 100);
+                }, 500);
+            } catch (error) {
+                logEvent('move-log', 'ERROR', { message: error.message });
+            }
+        }
+
+        function testUpdateFavoriteIcon() {
+            try {
+                // 测试添加收藏图标
+                logEvent('ui-log', 'addFavoriteIcon', { imageId: 999, isFavorite: true });
+                updateImageFavoriteIcon(999, true);
+                
+                // 2秒后移除收藏图标
+                setTimeout(() => {
+                    logEvent('ui-log', 'removeFavoriteIcon', { imageId: 999, isFavorite: false });
+                    updateImageFavoriteIcon(999, false);
+                }, 2000);
+            } catch (error) {
+                logEvent('ui-log', 'ERROR', { message: error.message });
+            }
+        }
+
+        // 从 app.js 复制的辅助函数
+        function updateImageFavoriteIcon(imageId, isFavorite) {
+            const imageCard = document.querySelector(`.image-card[data-image-id="${imageId}"]`);
+            
+            if (!imageCard) {
+                logEvent('ui-log', 'WARNING', { message: 'Image card not found', imageId });
+                return;
+            }
+            
+            let favoriteBadge = imageCard.querySelector('.favorite-badge');
+            
+            if (isFavorite) {
+                if (!favoriteBadge) {
+                    const imageWrapper = imageCard.querySelector('.image-wrapper');
+                    if (imageWrapper) {
+                        favoriteBadge = document.createElement('div');
+                        favoriteBadge.className = 'favorite-badge';
+                        favoriteBadge.innerHTML = '<i class="fas fa-heart"></i> 已收藏';
+                        favoriteBadge.style.cssText = 'position: absolute; top: 10px; right: 10px; background: rgba(255,0,0,0.8); color: white; padding: 5px 10px; border-radius: 4px; font-size: 12px;';
+                        imageWrapper.appendChild(favoriteBadge);
+                        logEvent('ui-log', 'SUCCESS', { message: 'Favorite badge added', imageId });
+                    }
+                }
+            } else {
+                if (favoriteBadge) {
+                    favoriteBadge.remove();
+                    logEvent('ui-log', 'SUCCESS', { message: 'Favorite badge removed', imageId });
+                }
+            }
+        }
+    </script>
+</body>
+</html>

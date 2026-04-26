@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>功能测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status.success {
+            background: #28a745;
+            color: white;
+        }
+
+        .status.pending {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .status.error {
+            background: #dc3545;
+            color: white;
+        }
+
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+
+        .checklist li {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .checklist li:hover {
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .checklist li::before {
+            content: '☐';
+            font-size: 1.5rem;
+            color: #bbb;
+        }
+
+        .checklist li.checked::before {
+            content: '✓';
+            color: #28a745;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 0.5rem;
+        }
+
+        .code {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 功能测试页面</h1>
+        <p style="color: #7f8c8d; margin-bottom: 2rem;">
+            测试 scripts/gallery.html 中恢复的所有高级功能
+        </p>
+
+        <!-- 多选功能 -->
+        <div class="section">
+            <h2>
+                ☑️ 多选功能
+                <span class="status success">已恢复</span>
+            </h2>
+            <ul class="checklist">
+                <li>点击复选框可以选中/取消选中图片</li>
+                <li>Ctrl+点击可以切换选中状态</li>
+                <li>Shift+点击可以范围选择</li>
+                <li>Ctrl+A 可以全选</li>
+                <li>Escape 可以取消所有选择</li>
+                <li>选中的图片有蓝色边框和勾选标记</li>
+            </ul>
+            <div class="info-box">
+                <h3>测试步骤</h3>
+                <ol>
+                    <li>打开 gallery.html 并选择一个相册</li>
+                    <li>鼠标悬停在图片上，查看左上角的复选框</li>
+                    <li>点击复选框选中图片</li>
+                    <li>按住 Ctrl 点击其他图片</li>
+                    <li>按住 Shift 点击另一张图片（范围选择）</li>
+                    <li>按 Ctrl+A 全选</li>
+                    <li>按 Escape 取消选择</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 批量操作工具栏 -->
+        <div class="section">
+            <h2>
+                🛠️ 批量操作工具栏
+                <span class="status success">已恢复</span>
+            </h2>
+            <ul class="checklist">
+                <li>选中图片时工具栏从底部弹出</li>
+                <li>显示正确的选中数量</li>
+                <li>全选按钮可以选中所有图片</li>
+                <li>取消按钮可以清空选择</li>
+                <li>批量收藏按钮可以收藏选中的图片</li>
+                <li>批量删除按钮可以删除选中的图片</li>
+            </ul>
+            <div class="info-box">
+                <h3>测试步骤</h3>
+                <ol>
+                    <li>选中至少一张图片</li>
+                    <li>查看页面底部是否弹出工具栏</li>
+                    <li>确认显示的选中数量正确</li>
+                    <li>点击"全选"按钮</li>
+                    <li>点击"取消"按钮</li>
+                    <li>选中几张图片，点击"收藏"按钮</li>
+                    <li>选中几张图片，点击"删除"按钮（谨慎操作）</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 收藏功能 -->
+        <div class="section">
+            <h2>
+                ♥ 收藏功能
+                <span class="status success">已恢复</span>
+            </h2>
+            <ul class="checklist">
+                <li>侧边栏顶部显示"我的收藏"相册</li>
+                <li>图片卡片右上角显示收藏图标</li>
+                <li>模态查看器左上角显示收藏按钮</li>
+                <li>点击收藏图标/按钮可以切换收藏状态</li>
+                <li>收藏数量实时更新</li>
+                <li>点击"我的收藏"可以查看所有收藏的图片</li>
+            </ul>
+            <div class="info-box">
+                <h3>测试步骤</h3>
+                <ol>
+                    <li>打开侧边栏，查看顶部是否有"我的收藏"</li>
+                    <li>鼠标悬停在图片上，查看右上角的爱心图标</li>
+                    <li>点击爱心图标收藏图片</li>
+                    <li>点击图片打开模态查看器</li>
+                    <li>查看左上角是否有收藏按钮</li>
+                    <li>点击收藏按钮切换收藏状态</li>
+                    <li>点击"我的收藏"查看收藏列表</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 滚轮导航 -->
+        <div class="section">
+            <h2>
+                🖱️ 滚轮导航
+                <span class="status success">已恢复</span>
+            </h2>
+            <ul class="checklist">
+                <li>在模态查看器中滚轮向上可以查看上一张</li>
+                <li>在模态查看器中滚轮向下可以查看下一张</li>
+                <li>Ctrl+滚轮仍然执行缩放操作</li>
+                <li>滚轮操作有防抖效果，不会过于敏感</li>
+            </ul>
+            <div class="info-box">
+                <h3>测试步骤</h3>
+                <ol>
+                    <li>点击任意图片打开模态查看器</li>
+                    <li>滚动鼠标滚轮向上，查看是否切换到上一张</li>
+                    <li>滚动鼠标滚轮向下，查看是否切换到下一张</li>
+                    <li>按住 Ctrl 键，滚动滚轮，查看是否缩放图片</li>
+                    <li>快速滚动滚轮，查看是否有防抖效果</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Ctrl+滚轮缩放 -->
+        <div class="section">
+            <h2>
+                🔍 Ctrl+滚轮缩放
+                <span class="status success">正常工作</span>
+            </h2>
+            <ul class="checklist">
+                <li>Ctrl+滚轮可以缩放图片</li>
+                <li>缩放以鼠标位置为中心</li>
+                <li>缩放范围在 10% - 500% 之间</li>
+                <li>缩放 > 100% 时可以拖拽图片</li>
+            </ul>
+            <div class="info-box">
+                <h3>测试步骤</h3>
+                <ol>
+                    <li>打开模态查看器</li>
+                    <li>按住 Ctrl 键，滚动滚轮放大图片</li>
+                    <li>将鼠标移到图片的不同位置，确认缩放中心正确</li>
+                    <li>放大到 > 100% 后，尝试拖拽图片</li>
+                    <li>双击图片重置缩放</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 快速访问 -->
+        <div class="section">
+            <h2>🚀 快速访问</h2>
+            <div class="btn-group">
+                <a href="/scripts/gallery.html" class="btn" target="_blank">
+                    打开 Gallery
+                </a>
+                <a href="/static/gallery-enhanced.html" class="btn" target="_blank">
+                    打开增强版 Gallery
+                </a>
+                <a href="/docs/FEATURES_RESTORATION_REPORT.md" class="btn" target="_blank">
+                    查看恢复报告
+                </a>
+            </div>
+        </div>
+
+        <!-- 开发者工具 -->
+        <div class="section">
+            <h2>🔧 开发者工具</h2>
+            <p>在浏览器控制台中可以使用以下全局对象：</p>
+            <div class="code">
+// 选择管理器
+window.selectionManager.selectAll();
+window.selectionManager.clearSelection();
+window.selectionManager.getSelectedImages();
+
+// 收藏管理器
+window.favoriteIntegration.toggleFavorite(imageId);
+window.favoriteIntegration.loadFavorites();
+window.favoriteIntegration.isFavorite(imageId);
+
+// 批量操作工具栏
+window.batchToolbar.batchFavorite();
+window.batchToolbar.batchDelete();
+            </div>
+        </div>
+
+        <!-- 故障排除 -->
+        <div class="section">
+            <h2>🐛 故障排除</h2>
+            <div class="info-box">
+                <h3>如果功能不工作</h3>
+                <ol>
+                    <li>打开浏览器开发者工具（F12）</li>
+                    <li>查看 Console 标签页是否有错误</li>
+                    <li>确认以下文件已加载：
+                        <ul>
+                            <li>/scripts/advanced-features-integration.js</li>
+                            <li>/scripts/favorite-integration.js</li>
+                        </ul>
+                    </li>
+                    <li>清除浏览器缓存（Ctrl+Shift+Delete）</li>
+                    <li>重启后端服务</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 自动标记已测试的项目
+        document.querySelectorAll('.checklist li').forEach(item => {
+            item.addEventListener('click', () => {
+                item.classList.toggle('checked');
+            });
+        });
+
+        // 显示测试进度
+        function updateProgress() {
+            const total = document.querySelectorAll('.checklist li').length;
+            const checked = document.querySelectorAll('.checklist li.checked').length;
+            const progress = Math.round((checked / total) * 100);
+            
+            console.log(`测试进度: ${checked}/${total} (${progress}%)`);
+        }
+
+        document.querySelectorAll('.checklist li').forEach(item => {
+            item.addEventListener('click', updateProgress);
+        });
+    </script>
+</body>
+</html>

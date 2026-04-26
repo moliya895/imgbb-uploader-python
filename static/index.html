@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImgBB Gallery - 图片相册管理系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- 任务 20.8: 引入新的 CSS 文件 -->
+    <link rel="stylesheet" href="/static/css/selection.css">
+    <link rel="stylesheet" href="/static/css/batch-toolbar.css">
+    <link rel="stylesheet" href="/static/css/dialogs.css">
+    <link rel="stylesheet" href="/static/css/favorite.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header-left">
+            <h1 class="logo">📷 ImgBB Gallery</h1>
+        </div>
+        <div class="header-center">
+            <input type="text" id="image-search" class="search-input" placeholder="搜索图片...">
+        </div>
+        <div class="header-right">
+            <div class="stats" id="stats-info">
+                <span id="stats-albums">0 个相册</span>
+                <span id="stats-images">0 张图片</span>
+                <span id="stats-size">0 MB</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 批量操作工具栏 -->
+    <div id="batch-toolbar" class="batch-toolbar" style="display: none;">
+        <div class="batch-toolbar-content">
+            <div class="batch-toolbar-left">
+                <span id="selected-count" class="selected-count">已选中 0 张图片</span>
+            </div>
+            <div class="batch-toolbar-right">
+                <button id="select-all-btn" class="batch-toolbar-btn" title="全选">
+                    <i class="fas fa-check-double"></i> 全选
+                </button>
+                <button id="deselect-all-btn" class="batch-toolbar-btn" title="取消全选">
+                    <i class="fas fa-times"></i> 取消全选
+                </button>
+                <button id="batch-copy-btn" class="batch-toolbar-btn batch-toolbar-btn-primary" title="批量复制">
+                    <i class="fas fa-copy"></i> 复制
+                </button>
+                <button id="batch-move-btn" class="batch-toolbar-btn batch-toolbar-btn-primary" title="批量移动">
+                    <i class="fas fa-arrows-alt"></i> 移动
+                </button>
+                <button id="batch-delete-images-btn" class="batch-toolbar-btn batch-toolbar-btn-danger" title="批量删除">
+                    <i class="fas fa-trash"></i> 删除
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 侧边栏 - 相册列表 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>相册列表</h2>
+                <div class="sidebar-actions">
+                    <button id="create-album-btn" class="btn-icon" title="创建相册">➕</button>
+                    <button id="batch-delete-btn" class="btn-icon" title="批量删除">🗑️</button>
+                    <button id="refresh-albums-btn" class="btn-icon" title="刷新">🔄</button>
+                </div>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="album-search" class="search-input" placeholder="搜索相册...">
+            </div>
+            <!-- 批量操作工具栏 -->
+            <div id="batch-actions-bar" class="batch-actions-bar" style="display: none;">
+                <span id="selected-count">已选择 0 个相册</span>
+                <div class="batch-actions">
+                    <button id="confirm-batch-delete-btn" class="btn-danger-small">删除</button>
+                    <button id="cancel-batch-delete-btn" class="btn-secondary-small">取消</button>
+                </div>
+            </div>
+            <div class="album-list" id="album-list">
+                <div class="loading-state">加载中...</div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 上传区域 -->
+            <section class="upload-section">
+                <h2>上传图片</h2>
+                <div class="upload-form">
+                    <div class="form-group">
+                        <label for="album-name-input">相册名称:</label>
+                        <input type="text" id="album-name-input" class="input" placeholder="输入相册名称">
+                    </div>
+                    <div class="form-group">
+                        <div id="drop-zone" class="drop-zone">
+                            <p>拖拽图片到这里，或</p>
+                            <button id="select-files-btn" class="btn-primary">选择文件</button>
+                            <input type="file" id="file-input" multiple accept="image/*" style="display: none;">
+                            <p class="hint">支持 JPG、PNG、GIF、WebP 格式，最多 10 个文件，每个最大 32MB</p>
+                        </div>
+                    </div>
+                    <div class="file-list" id="file-list">
+                        <div class="empty-state">未选择文件</div>
+                    </div>
+                    <div class="upload-actions">
+                        <button id="upload-btn" class="btn-primary" disabled>开始上传</button>
+                        <button id="clear-files-btn" class="btn-secondary" disabled>清空</button>
+                        <button id="retry-failed-btn" class="btn-warning" style="display: none;">重试失败的上传</button>
+                    </div>
+                    <div id="upload-progress" class="upload-progress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <p>上传中，请稍候...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 图片网格区域 -->
+            <section class="gallery-section">
+                <div class="gallery-header">
+                    <h2>图片列表</h2>
+                    <div class="gallery-actions">
+                        <button id="refresh-images-btn" class="btn-icon" title="刷新">🔄</button>
+                    </div>
+                </div>
+                <div class="pagination-info" id="pagination-info">
+                    显示 0-0 / 共 0 张图片
+                </div>
+                <div class="image-grid" id="image-grid">
+                    <div class="empty-state">请选择相册查看图片</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 图片预览模态框 -->
+    <div id="image-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <img id="modal-image" src="" alt="预览图片">
+            <div class="modal-nav">
+                <button class="modal-nav-btn" onclick="prevImage()">◀ 上一张</button>
+                <button class="modal-nav-btn" onclick="nextImage()">下一张 ▶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/static/js/api-client.js?v=3"></script>
+    <script src="/static/js/album-manager.js?v=3"></script>
+    <script src="/static/js/image-manager.js?v=3"></script>
+    <script src="/static/js/upload-manager.js?v=3"></script>
+    <!-- 任务 20.7: 引入新的 JS 文件 -->
+    <script src="/static/js/selection-manager.js?v=3"></script>
+    <script src="/static/js/favorite-manager.js?v=3"></script>
+    <script src="/static/js/batch-operations.js?v=3"></script>
+    <script src="/static/js/keyboard-handler.js?v=3"></script>
+    <script src="/static/js/app.js?v=3"></script>
+</body>
+</html>

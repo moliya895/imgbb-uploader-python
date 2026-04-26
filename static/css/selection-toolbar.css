@@ -1,0 +1,257 @@
+/**
+ * 多选工具栏样式
+ */
+
+/* 工具栏容器 */
+.selection-toolbar {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    z-index: 1000;
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    min-width: 400px;
+}
+
+.selection-toolbar.show {
+    transform: translateX(-50%) translateY(0);
+}
+
+.selection-toolbar.hidden {
+    transform: translateX(-50%) translateY(100px);
+    pointer-events: none;
+}
+
+/* 选中计数 */
+.selection-count {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.selection-count .count {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+}
+
+/* 工具栏按钮 */
+.toolbar-btn {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.toolbar-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.toolbar-btn.primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.toolbar-btn.primary:hover {
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.toolbar-btn.secondary {
+    background: #f8f9fa;
+    color: #2c3e50;
+}
+
+.toolbar-btn.secondary:hover {
+    background: #e9ecef;
+}
+
+.toolbar-btn.danger {
+    background: #dc3545;
+    color: white;
+}
+
+.toolbar-btn.danger:hover {
+    background: #c82333;
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+}
+
+.toolbar-btn.warning {
+    background: #ffc107;
+    color: #000;
+}
+
+.toolbar-btn.warning:hover {
+    background: #ffb300;
+    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+}
+
+/* 分隔线 */
+.toolbar-divider {
+    width: 1px;
+    height: 30px;
+    background: #e0e0e0;
+}
+
+/* 选中状态的图片卡片 */
+.photo-card.selected {
+    outline: 3px solid #667eea;
+    outline-offset: 2px;
+    transform: scale(0.98);
+}
+
+.photo-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    background: #667eea;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 18px;
+    z-index: 10;
+}
+
+/* 选择模式指示器 */
+.selection-mode-indicator {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0.8rem 1.2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    font-weight: 600;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    animation: slideInRight 0.3s ease-out;
+}
+
+.selection-mode-indicator.hidden {
+    display: none;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* 搜索高亮 */
+.search-highlight {
+    background: #ffeb3b;
+    color: #000;
+    padding: 0.1rem 0.2rem;
+    border-radius: 2px;
+    font-weight: 600;
+}
+
+/* 搜索框增强 */
+.search-container {
+    position: relative;
+}
+
+.search-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    margin-top: 0.5rem;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 100;
+    display: none;
+}
+
+.search-suggestions.show {
+    display: block;
+}
+
+.search-suggestion-item {
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.search-suggestion-item:hover {
+    background: #f8f9fa;
+}
+
+.search-suggestion-item .icon {
+    color: #7f8c8d;
+}
+
+.search-suggestion-item .text {
+    flex: 1;
+    color: #2c3e50;
+}
+
+.search-suggestion-item .remove {
+    color: #dc3545;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.search-suggestion-item:hover .remove {
+    opacity: 1;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .selection-toolbar {
+        min-width: auto;
+        width: calc(100% - 40px);
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .toolbar-btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+    }
+    
+    .selection-mode-indicator {
+        top: 60px;
+        right: 10px;
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+    }
+}

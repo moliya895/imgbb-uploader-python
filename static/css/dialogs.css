@@ -1,0 +1,429 @@
+/**
+ * 对话框样式
+ * 
+ * 包含确认对话框、相册选择对话框、进度对话框等
+ */
+
+/* ==================== 对话框遮罩层 ==================== */
+.batch-dialog-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* ==================== 对话框容器 ==================== */
+.batch-dialog {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-20px) scale(0.95);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+/* ==================== 对话框头部 ==================== */
+.batch-dialog-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.batch-dialog-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.batch-dialog-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.batch-dialog-close:hover {
+    background: #f3f4f6;
+    color: #111827;
+}
+
+/* ==================== 对话框主体 ==================== */
+.batch-dialog-body {
+    padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.batch-dialog-body p {
+    margin: 0 0 12px 0;
+    color: #374151;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.batch-dialog-body p:last-child {
+    margin-bottom: 0;
+}
+
+.batch-dialog-warning {
+    color: #dc2626;
+    font-weight: 500;
+    margin-top: 12px;
+}
+
+/* ==================== 对话框底部 ==================== */
+.batch-dialog-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.batch-dialog-footer .btn {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.batch-dialog-footer .btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.batch-dialog-footer .btn-secondary:hover {
+    background: #e5e7eb;
+}
+
+.batch-dialog-footer .btn-primary {
+    background: #3b82f6;
+    color: #fff;
+}
+
+.batch-dialog-footer .btn-primary:hover {
+    background: #2563eb;
+}
+
+.batch-dialog-footer .btn-danger {
+    background: #dc2626;
+    color: #fff;
+}
+
+.batch-dialog-footer .btn-danger:hover {
+    background: #b91c1c;
+}
+
+/* ==================== 相册选择对话框 ==================== */
+.album-selector-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.album-selector-item {
+    padding: 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #fff;
+}
+
+.album-selector-item:hover {
+    border-color: #3b82f6;
+    background: #eff6ff;
+    transform: translateX(4px);
+}
+
+.album-selector-item:active {
+    transform: translateX(2px);
+}
+
+.album-selector-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.album-selector-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.album-selector-count {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* 滚动条样式 */
+.album-selector-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.album-selector-list::-webkit-scrollbar-track {
+    background: #f3f4f6;
+    border-radius: 4px;
+}
+
+.album-selector-list::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 4px;
+}
+
+.album-selector-list::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+}
+
+/* ==================== 进度对话框 ==================== */
+.batch-progress-dialog {
+    max-width: 400px;
+}
+
+.batch-progress-info {
+    margin-bottom: 16px;
+}
+
+.batch-progress-info p {
+    text-align: center;
+    font-weight: 500;
+    color: #374151;
+}
+
+.batch-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.batch-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.batch-progress-text {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #3b82f6;
+}
+
+/* ==================== 响应式设计 ==================== */
+@media (max-width: 768px) {
+    .batch-dialog {
+        max-width: 95%;
+        width: 95%;
+    }
+    
+    .batch-dialog-header {
+        padding: 16px 20px;
+    }
+    
+    .batch-dialog-header h3 {
+        font-size: 16px;
+    }
+    
+    .batch-dialog-body {
+        padding: 20px;
+    }
+    
+    .batch-dialog-footer {
+        padding: 12px 20px;
+        flex-wrap: wrap;
+    }
+    
+    .batch-dialog-footer .btn {
+        flex: 1;
+        min-width: 100px;
+    }
+    
+    .album-selector-item {
+        padding: 12px;
+    }
+    
+    .album-selector-name {
+        font-size: 14px;
+    }
+    
+    .album-selector-count {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .batch-dialog {
+        max-width: 100%;
+        width: 100%;
+        border-radius: 12px 12px 0 0;
+        max-height: 90vh;
+        align-self: flex-end;
+    }
+    
+    .batch-dialog-footer {
+        flex-direction: column;
+    }
+    
+    .batch-dialog-footer .btn {
+        width: 100%;
+    }
+}
+
+/* ==================== 暗夜模式支持 ==================== */
+body.dark-mode .batch-dialog {
+    background: #1f2937;
+}
+
+body.dark-mode .batch-dialog-header {
+    border-bottom-color: #374151;
+}
+
+body.dark-mode .batch-dialog-header h3 {
+    color: #f9fafb;
+}
+
+body.dark-mode .batch-dialog-close {
+    color: #9ca3af;
+}
+
+body.dark-mode .batch-dialog-close:hover {
+    background: #374151;
+    color: #f9fafb;
+}
+
+body.dark-mode .batch-dialog-body p {
+    color: #d1d5db;
+}
+
+body.dark-mode .batch-dialog-footer {
+    border-top-color: #374151;
+}
+
+body.dark-mode .batch-dialog-footer .btn-secondary {
+    background: #374151;
+    color: #d1d5db;
+}
+
+body.dark-mode .batch-dialog-footer .btn-secondary:hover {
+    background: #4b5563;
+}
+
+body.dark-mode .album-selector-item {
+    background: #374151;
+    border-color: #4b5563;
+}
+
+body.dark-mode .album-selector-item:hover {
+    background: #4b5563;
+    border-color: #3b82f6;
+}
+
+body.dark-mode .album-selector-name {
+    color: #f9fafb;
+}
+
+body.dark-mode .album-selector-count {
+    color: #9ca3af;
+}
+
+body.dark-mode .batch-progress-bar {
+    background: #374151;
+}
+
+body.dark-mode .album-selector-list::-webkit-scrollbar-track {
+    background: #374151;
+}
+
+body.dark-mode .album-selector-list::-webkit-scrollbar-thumb {
+    background: #4b5563;
+}
+
+body.dark-mode .album-selector-list::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
+}
+
+/* ==================== 辅助功能 ==================== */
+.batch-dialog-close:focus-visible,
+.batch-dialog-footer .btn:focus-visible,
+.album-selector-item:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* 高对比度模式 */
+@media (prefers-contrast: high) {
+    .batch-dialog {
+        border: 2px solid #000;
+    }
+    
+    .album-selector-item {
+        border-width: 3px;
+    }
+}
+
+/* 减少动画模式 */
+@media (prefers-reduced-motion: reduce) {
+    .batch-dialog-overlay,
+    .batch-dialog,
+    .batch-dialog-close,
+    .album-selector-item,
+    .batch-progress-fill {
+        animation: none;
+        transition: none;
+    }
+}

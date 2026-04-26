@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImgBB Gallery - 完整版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/static/js/db.js"></script>
+    <link rel="stylesheet" href="/static/css/gallery.css">
+    <link rel="stylesheet" href="/static/css/drag-to-album.css">
+</head>
+
+<body>
+    <header class="header">
+        <h1 class="logo"><i class="fas fa-images"></i> ImgBB Gallery</h1>
+        <div class="stats">
+            <a href="/static/upload-folder.html" style="text-decoration: none; color: inherit; margin-right: 1.5rem;">
+                <i class="fas fa-folder-plus"></i> 批量上传
+            </a>
+            <span id="stats-albums"><i class="fas fa-folder"></i> 0 个相册</span>
+            <span id="stats-images"><i class="fas fa-image"></i> 0 张图片</span>
+            <button class="settings-btn" id="settingBtn" title="设置">
+                <i class="fas fa-cog"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- 侧边栏 -->
+        <div id="sidebar" class="sidebar">
+            <div id="sidebar-content">
+                <div class="sidebar-header">
+                    <h3><i class="fas fa-folder-tree"></i> 相册列表</h3>
+                    <button id="pinSidebarBtn" title="固定侧边栏">
+                        <i class="fas fa-thumbtack"></i>
+                    </button>
+                </div>
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" id="searchInput" placeholder="搜索相册...">
+                </div>
+                <div id="album-list">
+                    <div class="empty-state" style="color: #7f8c8d; padding: 2rem 0;">加载中...</div>
+                </div>
+            </div>
+            <div id="resize-helper"></div>
+        </div>
+
+        <!-- 设置面板 -->
+        <div id="settingBar" class="settings-modal hidden">
+            <div class="settings-header">
+                <h3><i class="fas fa-sliders-h"></i> 设置</h3>
+                <div class="drag-handle">
+                    <i class="fas fa-arrows-alt"></i>
+                </div>
+            </div>
+            <div class="settings-body">
+                <div class="setting-item">
+                    <label for="sortSelect">排序方式：</label>
+                    <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                        <select id="sortSelect" style="flex: 1;">
+                            <option value="name">文件名</option>
+                            <option value="size">文件大小</option>
+                            <option value="date">上传日期</option>
+                        </select>
+                        <button id="sortToggleBtn" class="btn-small">
+                            <i class="fas fa-arrow-down-short-wide"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label for="colCountSlider">显示列数</label>
+                    <input type="range" id="colCountSlider" min="2" max="8" value="4" step="1">
+                    <span id="colCountValue">4 列</span>
+                </div>
+
+                <div class="setting-item">
+                    <label for="thumbSizeSlider">缩略图质量</label>
+                    <input type="range" id="thumbSizeSlider" min="100" max="800" value="400" step="100">
+                    <span id="thumbSizeValue">400 px</span>
+                </div>
+
+                <div class="setting-item">
+                    <label for="scrollSpeedSlider">滚动速度</label>
+                    <input type="range" id="scrollSpeedSlider" min="0.5" max="5" value="2" step="0.1">
+                    <span id="scrollSpeedValue">2.0x</span>
+                </div>
+
+                <div class="setting-item">
+                    <label id="lazyLoadLabel" style="cursor: pointer; user-select: none;">
+                        懒加载 <i id="lazyLoadIcon" class="fas fa-toggle-on"></i>
+                    </label>
+                    <span style="font-size: 12px; color: #999;">关闭后一次加载所有图片</span>
+                </div>
+
+                <div class="setting-item">
+                    <label id="darkModeLabel" style="cursor: pointer; user-select: none;">
+                        暗夜模式 <i id="darkModeIcon" class="fas fa-toggle-off"></i>
+                    </label>
+                    <span style="font-size: 12px; color: #999;">切换深色主题</span>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="setting-item">
+                    <button onclick="window.location.href='settings.html'" class="btn-block" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                        <i class="fas fa-cog"></i> 系统设置 (API Key)
+                    </button>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="setting-item info-item">
+                    <label>缓存占用：</label>
+                    <span id="storageInfoValue" class="info-value">计算中...</span>
+                </div>
+
+                <div class="setting-item button-group">
+                    <button id="clearCurrentBtn" class="btn-block warning" title="清除当前相册的缩略图缓存">清除当前</button>
+                    <button id="cleanOldBtn" class="btn-block warning" title="清除超过20天未访问的缓存">清理过期</button>
+                    <button id="clearAllBtn" class="btn-block danger" title="清除所有缩略图缓存">清空全部</button>
+                </div>
+            </div>
+        </div>
+
+        <main class="main-content">
+            <div id="gallery-container">
+                <div class="empty-state">
+                    <i class="fas fa-folder-open"></i>
+                    <p>请选择相册查看图片</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 鼠标感应滚动区域 -->
+    <div id="topScrollZone" class="scroll-zone top"></div>
+    <div id="bottomScrollZone" class="scroll-zone bottom"></div>
+
+    <!-- 图片查看模态框 -->
+    <div id="modal" class="modal">
+        <button class="modal-close" onclick="closeModal()">
+            <i class="fas fa-times"></i>
+        </button>
+        <button id="modalFavoriteBtn" class="modal-favorite" title="收藏">
+            <i class="fas fa-heart"></i>
+        </button>
+        <button class="modal-nav prev" onclick="prevImage()">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="modal-nav next" onclick="nextImage()">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        <div class="modal-content" id="modalContent">
+            <img id="modalImage" class="modal-image" alt="Full view">
+        </div>
+        <div class="modal-info" id="modalInfo"></div>
+        <div class="modal-loader hidden" id="modalLoader">
+            <i class="fas fa-spinner fa-spin"></i>
+        </div>
+    </div>
+
+    <!-- 右键菜单 - 图片 -->
+    <div id="contextMenu" class="context-menu hidden">
+        <div class="context-menu-item" id="ctxCopyUrl">
+            <i class="fas fa-link"></i>
+            <span>复制链接</span>
+        </div>
+        <div class="context-menu-item" id="ctxOpenNew">
+            <i class="fas fa-external-link-alt"></i>
+            <span>新标签页打开</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item danger" id="ctxDelete">
+            <i class="fas fa-trash-alt"></i>
+            <span>删除图片</span>
+        </div>
+    </div>
+
+    <!-- 右键菜单 - 相册 -->
+    <div id="albumContextMenu" class="context-menu hidden">
+        <div class="context-menu-item" id="ctxAlbumOpen">
+            <i class="fas fa-folder-open"></i>
+            <span>打开相册</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item danger" id="ctxAlbumDelete">
+            <i class="fas fa-trash-alt"></i>
+            <span>删除相册</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" style="pointer-events: none; background: #f8f9fa; font-size: 0.85rem; color: #666;">
+            <div id="ctxAlbumInfo" style="display: flex; flex-direction: column; gap: 0.3rem;">
+                <div><strong id="ctxAlbumName"></strong></div>
+                <div><i class="fas fa-image"></i> <span id="ctxAlbumCount"></span> 张图片</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JavaScript 模块化代码 ==================== -->
+    
+    <!-- 数据库 -->
+    <script src="/static/js/db.js"></script>
+    
+    <!-- 基础模块 -->
+    <script src="/static/js/modules/gallery-config.js"></script>
+    <script src="/static/js/modules/gallery-utils.js"></script>
+    
+    <!-- 功能模块 -->
+    <script src="/static/js/modules/gallery-preferences.js"></script>
+    <script src="/static/js/modules/gallery-thumbnail.js"></script>
+    <script src="/static/js/modules/gallery-scroll.js"></script>
+    
+    <!-- 核心业务模块 -->
+    <script src="/static/js/modules/gallery-albums.js"></script>
+    <script src="/static/js/modules/gallery-images.js"></script>
+    <script src="/static/js/modules/gallery-stats.js"></script>
+    
+    <!-- UI 交互模块 -->
+    <script src="/static/js/modules/gallery-modal.js"></script>
+    <script src="/static/js/modules/gallery-context-menu.js"></script>
+    <script src="/static/js/modules/gallery-settings.js"></script>
+    <script src="/static/js/modules/gallery-sidebar.js"></script>
+    <script src="/static/js/modules/gallery-search.js"></script>
+    <script src="/static/js/modules/gallery-auto-refresh.js"></script>
+    
+    <!-- 主入口 -->
+    <script src="/static/js/gallery-init.js"></script>
+
+    <!-- 高级功能集成 -->
+    <script src="/static/js/advanced-features-integration.js"></script>
+    
+    <!-- 多选和批量操作功能 -->
+    <script src="/static/js/selection-manager.js"></script>
+    <script src="/static/js/batch-operations.js"></script>
+    
+    <!-- 收藏功能集成 -->
+    <script src="/static/js/favorite-integration.js"></script>
+    
+    <!-- 拖拽到相册功能 -->
+    <script src="/static/js/drag-to-album.js"></script>
+    
+    <!-- 调试脚本：验证收藏功能加载 -->
+    <script src="/static/js/gallery-debug.js"></script>
+    
+    <!-- 初始化拖拽功能 -->
+    <script>
+    // 等待所有模块加载完成后初始化拖拽功能
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('📋 DOM 加载完成，准备初始化拖拽功能...');
+        
+        // 延迟初始化，确保 selectionManager 已创建
+        setTimeout(function() {
+            console.log('🔍 检查依赖...');
+            console.log('  - selectionManager:', window.selectionManager ? '✓' : '✗');
+            console.log('  - BatchOperations 类:', typeof BatchOperations !== 'undefined' ? '✓' : '✗');
+            console.log('  - DragToAlbum 类:', typeof DragToAlbum !== 'undefined' ? '✓' : '✗');
+            
+            // 创建 BatchOperations 实例（需要 apiClient）
+            if (window.selectionManager && typeof BatchOperations !== 'undefined') {
+                console.log('🎯 创建 BatchOperations 实例...');
+                
+                // 创建简单的 API 客户端（如果不存在）
+                if (!window.apiClient) {
+                    window.apiClient = {
+                        request: async function(method, url, data) {
+                            const options = {
+                                method: method,
+                                headers: { 'Content-Type': 'application/json' }
+                            };
+                            if (data) {
+                                options.body = JSON.stringify(data);
+                            }
+                            const response = await fetch('/api' + url, options);
+                            if (!response.ok) {
+                                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                            }
+                            return await response.json();
+                        },
+                        getAlbums: async function() {
+                            const response = await fetch('/api/albums');
+                            if (!response.ok) {
+                                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                            }
+                            return await response.json();
+                        }
+                    };
+                    console.log('✓ API 客户端已创建');
+                }
+                
+                // 创建 BatchOperations 实例
+                window.batchOperations = new BatchOperations(window.apiClient, window.selectionManager);
+                console.log('✓ BatchOperations 实例已创建');
+            }
+            
+            // 初始化拖拽功能
+            if (window.selectionManager && window.batchOperations && typeof DragToAlbum !== 'undefined') {
+                console.log('🎯 初始化拖拽功能...');
+                try {
+                    window.dragToAlbum = new DragToAlbum(
+                        window.selectionManager,
+                        window.batchOperations
+                    );
+                    console.log('✓ DragToAlbum 实例创建成功');
+                    
+                    // 监听图片渲染完成事件，启用拖拽
+                    document.addEventListener('imagesRendered', function() {
+                        console.log('🎯 图片渲染完成，启用拖拽...');
+                        window.dragToAlbum.enableDraggable();
+                    });
+                    
+                    // 如果图片已经渲染，立即启用
+                    const existingCards = document.querySelectorAll('.photo-card');
+                    if (existingCards.length > 0) {
+                        console.log(`🎯 发现 ${existingCards.length} 张已存在的图片，立即启用拖拽...`);
+                        window.dragToAlbum.enableDraggable();
+                    }
+                    
+                    // 添加全局调试函数
+                    window.debugDrag = function() {
+                        const cards = document.querySelectorAll('.photo-card');
+                        const draggableCards = document.querySelectorAll('.photo-card[draggable="true"]');
+                        console.log('=== 拖拽功能调试信息 ===');
+                        console.log('总图片数:', cards.length);
+                        console.log('可拖拽图片数:', draggableCards.length);
+                        console.log('dragToAlbum 实例:', window.dragToAlbum);
+                        console.log('selectionManager:', window.selectionManager);
+                        console.log('batchOperations:', window.batchOperations);
+                        console.log('选中的图片:', window.selectionManager?.selectedImages.size || 0);
+                        
+                        if (draggableCards.length === 0 && cards.length > 0) {
+                            console.warn('⚠️ 图片存在但不可拖拽，尝试手动启用...');
+                            window.dragToAlbum?.enableDraggable();
+                        }
+                    };
+                    
+                    console.log('💡 提示：在控制台输入 debugDrag() 可查看拖拽功能状态');
+                    
+                } catch (error) {
+                    console.error('❌ 初始化拖拽功能失败:', error);
+                }
+            } else {
+                console.warn('⚠️ 缺少必要的依赖');
+                console.log('  - selectionManager:', window.selectionManager ? '✓' : '✗');
+                console.log('  - batchOperations:', window.batchOperations ? '✓' : '✗');
+                console.log('  - DragToAlbum:', typeof DragToAlbum !== 'undefined' ? '✓' : '✗');
+            }
+        }, 1000);
+    });
+    </script>
+    
+    <!-- 备注：旧的 gallery-main.js 已被模块化代码替代 -->
+    <!-- 如需回退，取消下面的注释并注释掉上面的模块 -->
+    <!-- <script src="/static/js/gallery-main.js"></script> -->
+</body>
+</html>

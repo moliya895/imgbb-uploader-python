@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上传调试工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .section h2 {
+            color: #34495e;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            background: #3498db;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .log {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 1rem;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .log-entry {
+            margin-bottom: 0.5rem;
+        }
+
+        .log-success {
+            color: #2ecc71;
+        }
+
+        .log-error {
+            color: #e74c3c;
+        }
+
+        .log-info {
+            color: #3498db;
+        }
+
+        .log-warning {
+            color: #f39c12;
+        }
+
+        input[type="file"] {
+            margin-bottom: 1rem;
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+
+        .error-box {
+            background: #fadbd8;
+            border-left: 4px solid #e74c3c;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background: #d5f4e6;
+            border-left: 4px solid #27ae60;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 上传调试工具</h1>
+
+        <div class="section">
+            <h2>1. 环境检查</h2>
+            <button class="btn" onclick="checkAPI()">检查 API</button>
+            <button class="btn" onclick="checkAlbums()">检查相册</button>
+            <button class="btn btn-success" onclick="checkConfig()">检查配置</button>
+        </div>
+
+        <div class="section">
+            <h2>2. 上传测试</h2>
+            <input type="file" id="testFile" accept="image/*">
+            <br>
+            <button class="btn btn-success" onclick="testUpload()">测试上传</button>
+            <button class="btn btn-danger" onclick="clearLog()">清空日志</button>
+        </div>
+
+        <div class="section">
+            <h2>3. 调试日志</h2>
+            <div class="log" id="log"></div>
+        </div>
+    </div>
+
+    <script>
+        const log = document.getElementById('log');
+
+        function addLog(type, message) {
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${time}] ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function clearLog() {
+            log.innerHTML = '';
+        }
+
+        async function checkAPI() {
+            addLog('info', '检查 API 连接...');
+            try {
+                const response = await fetch('/api/albums');
+                if (response.ok) {
+                    const result = await response.json();
+                    addLog('success', `✓ API 正常，找到 ${result.data.length} 个相册`);
+                } else {
+                    addLog('error', `✗ API 错误: ${response.status}`);
+                }
+            } catch (error) {
+                addLog('error', `✗ API 连接失败: ${error.message}`);
+            }
+        }
+
+        async function checkAlbums() {
+            addLog('info', '获取相册列表...');
+            try {
+                const response = await fetch('/api/albums');
+                const result = await response.json();
+                const albums = result.data || [];
+                
+                addLog('success', `✓ 找到 ${albums.length} 个相册:`);
+                albums.forEach(album => {
+                    addLog('info', `  - ${album.name} (${album.image_count} 张图片)`);
+                });
+            } catch (error) {
+                addLog('error', `✗ 获取相册失败: ${error.message}`);
+            }
+        }
+
+        async function checkImgBB() {
+            addLog('warning', '⚠ 无法从前端直接检查 ImgBB 配置');
+            addLog('info', '请检查服务器日志或 .env 文件中的 IMGBB_API_KEY');
+        }
+
+        async function checkConfig() {
+            addLog('info', '检查服务器配置...');
+            try {
+                const response = await fetch('/api/config/check');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const data = result.data;
+                    addLog('success', '✓ 配置信息:');
+                    addLog('info', `  ImgBB API Key: ${data.imgbb_api_key}`);
+                    addLog('info', `  API Key 长度: ${data.imgbb_api_key_length} 字符`);
+                    addLog('info', `  数据库类型: ${data.database.type}`);
+                    addLog('info', `  数据库主机: ${data.database.host}`);
+                    addLog('info', `  数据库名称: ${data.database.name}`);
+                    addLog('info', `  服务器运行时间: ${data.uptime} 秒`);
+                    
+                    // 检查 API Key 是否配置
+                    if (data.imgbb_api_key_length === 0) {
+                        addLog('error', '✗ ImgBB API Key 未配置！');
+                    } else if (data.imgbb_api_key_length < 20) {
+                        addLog('warning', '⚠ API Key 长度异常，可能配置错误');
+                    } else {
+                        addLog('success', '✓ API Key 已配置');
+                    }
+                } else {
+                    addLog('error', '✗ 获取配置失败');
+                }
+            } catch (error) {
+                addLog('error', `✗ 检查配置失败: ${error.message}`);
+            }
+        }
+
+        async function testUpload() {
+            const fileInput = document.getElementById('testFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                addLog('error', '✗ 请先选择一个图片文件');
+                return;
+            }
+
+            addLog('info', `开始上传测试...`);
+            addLog('info', `文件名: ${file.name}`);
+            addLog('info', `文件大小: ${file.size} 字节 (${(file.size / 1024).toFixed(2)} KB)`);
+            addLog('info', `文件类型: ${file.type}`);
+
+            const formData = new FormData();
+            formData.append('files', file);
+            formData.append('album_name', 'test-upload-debug');
+            formData.append('skip_duplicates', 'false'); // 不跳过重复，方便测试
+
+            try {
+                addLog('info', '发送请求到 /api/upload/batch...');
+                
+                const response = await fetch('/api/upload/batch', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                addLog('info', `响应状态码: ${response.status}`);
+                
+                const responseText = await response.text();
+                addLog('info', `响应内容: ${responseText.substring(0, 500)}`);
+
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (e) {
+                    addLog('error', `✗ 响应不是有效的 JSON`);
+                    addLog('error', `解析错误: ${e.message}`);
+                    return;
+                }
+
+                if (result.success) {
+                    addLog('success', `✓ 上传成功！`);
+                    addLog('success', `  总数: ${result.data.total}`);
+                    addLog('success', `  成功: ${result.data.succeeded}`);
+                    addLog('success', `  跳过: ${result.data.skipped}`);
+                    addLog('success', `  失败: ${result.data.failed}`);
+                    
+                    if (result.data.results && result.data.results.length > 0) {
+                        const firstResult = result.data.results[0];
+                        if (firstResult.success && firstResult.data) {
+                            addLog('info', `图片 URL: ${firstResult.data.url}`);
+                            addLog('info', `显示 URL: ${firstResult.data.display_url}`);
+                        } else if (firstResult.error) {
+                            addLog('error', `错误详情: ${firstResult.error}`);
+                        }
+                    }
+                } else {
+                    addLog('error', `✗ 上传失败`);
+                    if (result.error) {
+                        addLog('error', `错误类型: ${result.error.type}`);
+                        addLog('error', `错误信息: ${result.error.message}`);
+                    }
+                }
+
+            } catch (error) {
+                addLog('error', `✗ 上传异常: ${error.message}`);
+                addLog('error', `堆栈: ${error.stack}`);
+            }
+        }
+
+        // 页面加载时自动检查
+        window.addEventListener('load', () => {
+            addLog('info', '=== 上传调试工具已加载 ===');
+            addLog('info', '请按顺序执行测试:');
+            addLog('info', '1. 点击"检查 API"确认服务器运行');
+            addLog('info', '2. 点击"检查相册"查看现有相册');
+            addLog('info', '3. 选择一个图片文件');
+            addLog('info', '4. 点击"测试上传"进行上传测试');
+            addLog('info', '');
+            
+            // 自动检查 API
+            setTimeout(checkAPI, 500);
+        });
+    </script>
+</body>
+</html>

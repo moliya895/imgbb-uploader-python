@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>错误处理系统测试</title>
+    <link rel="stylesheet" href="css/toast.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .test-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .test-section h2 {
+            color: #555;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .test-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        button.danger {
+            background: #dc3545;
+        }
+
+        button.danger:hover {
+            background: #c82333;
+        }
+
+        button.warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        button.warning:hover {
+            background: #e0a800;
+        }
+
+        button.success {
+            background: #28a745;
+        }
+
+        button.success:hover {
+            background: #218838;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #1976d2;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+        }
+
+        .info-box h3 {
+            margin-top: 0;
+            color: #1976d2;
+            font-size: 16px;
+        }
+
+        .info-box pre {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+
+        .dark-mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        body.dark-mode {
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .test-section {
+            background: #2d2d2d;
+        }
+
+        body.dark-mode h1,
+        body.dark-mode h2 {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .info-box {
+            background: #1a237e;
+            border-left-color: #90caf9;
+        }
+
+        body.dark-mode .info-box h3 {
+            color: #90caf9;
+        }
+
+        body.dark-mode .info-box pre {
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 切换暗夜模式</button>
+
+    <h1>🛡️ 错误处理系统测试</h1>
+
+    <!-- Toast 提示测试 -->
+    <div class="test-section">
+        <h2>1. Toast 提示测试</h2>
+        <div class="test-buttons">
+            <button class="success" onclick="testToast('success')">✅ 成功提示</button>
+            <button onclick="testToast('info')">ℹ️ 信息提示</button>
+            <button class="warning" onclick="testToast('warning')">⚠️ 警告提示</button>
+            <button class="danger" onclick="testToast('error')">❌ 错误提示</button>
+            <button onclick="testMultipleToasts()">📢 多个提示</button>
+        </div>
+    </div>
+
+    <!-- 剪贴板错误测试 -->
+    <div class="test-section">
+        <h2>2. 剪贴板错误处理测试</h2>
+        <div class="test-buttons">
+            <button onclick="testClipboardSupport()">🔍 检查剪贴板支持</button>
+            <button onclick="testCopyImage()">📋 复制图片</button>
+            <button onclick="testCopyText()">📝 复制文本</button>
+            <button class="danger" onclick="testClipboardError()">❌ 模拟剪贴板错误</button>
+        </div>
+        <div id="clipboard-result" class="info-box" style="display: none;">
+            <h3>测试结果</h3>
+            <pre id="clipboard-output"></pre>
+        </div>
+    </div>
+
+    <!-- EXIF 错误测试 -->
+    <div class="test-section">
+        <h2>3. EXIF 解析错误处理测试</h2>
+        <div class="test-buttons">
+            <button onclick="testEXIFSupport()">🔍 检查 EXIF 库</button>
+            <button onclick="testEXIFParse()">📷 解析 EXIF 数据</button>
+            <button class="danger" onclick="testEXIFError()">❌ 模拟 EXIF 错误</button>
+        </div>
+        <div id="exif-result" class="info-box" style="display: none;">
+            <h3>测试结果</h3>
+            <pre id="exif-output"></pre>
+        </div>
+    </div>
+
+    <!-- 存储配额错误测试 -->
+    <div class="test-section">
+        <h2>4. 存储配额错误处理测试</h2>
+        <div class="test-buttons">
+            <button onclick="testStorageQuota()">💾 检查存储空间</button>
+            <button onclick="testSaveData()">💾 保存数据</button>
+            <button class="danger" onclick="testStorageQuotaError()">❌ 模拟配额超出</button>
+            <button class="warning" onclick="testCleanupOldData()">🧹 清理旧数据</button>
+        </div>
+        <div id="storage-result" class="info-box" style="display: none;">
+            <h3>测试结果</h3>
+            <pre id="storage-output"></pre>
+        </div>
+    </div>
+
+    <!-- 浏览器兼容性测试 -->
+    <div class="test-section">
+        <h2>5. 浏览器兼容性检测</h2>
+        <div class="test-buttons">
+            <button onclick="testBrowserCompatibility()">🔍 检查浏览器兼容性</button>
+            <button onclick="testPerformanceDetection()">⚡ 检测设备性能</button>
+            <button onclick="testFeatureSupport()">🎯 检查功能支持</button>
+        </div>
+        <div id="compatibility-result" class="info-box" style="display: none;">
+            <h3>测试结果</h3>
+            <pre id="compatibility-output"></pre>
+        </div>
+    </div>
+
+    <!-- 全局错误捕获测试 -->
+    <div class="test-section">
+        <h2>6. 全局错误捕获测试</h2>
+        <div class="test-buttons">
+            <button class="danger" onclick="testThrowError()">💥 抛出同步错误</button>
+            <button class="danger" onclick="testPromiseRejection()">💥 Promise 拒绝</button>
+            <button onclick="testSafeExecute()">🛡️ 安全执行函数</button>
+            <button onclick="testSafeExecuteAsync()">🛡️ 安全执行异步函数</button>
+        </div>
+    </div>
+
+    <!-- 辅助函数测试 -->
+    <div class="test-section">
+        <h2>7. 辅助函数测试</h2>
+        <div class="test-buttons">
+            <button class="success" onclick="showSuccess('操作成功！')">✅ showSuccess()</button>
+            <button onclick="showInfo('这是一条信息')">ℹ️ showInfo()</button>
+            <button class="warning" onclick="showWarning('请注意！')">⚠️ showWarning()</button>
+            <button class="danger" onclick="showError('发生错误！')">❌ showError()</button>
+        </div>
+    </div>
+
+    <!-- 引入依赖 -->
+    <script src="js/utils/error-handler.js"></script>
+    <script src="js/utils/clipboard-manager.js"></script>
+    <script src="js/utils/exif-reader.js"></script>
+    <script src="js/error-handler-init.js"></script>
+
+    <script>
+        // Toast 提示测试
+        function testToast(type) {
+            const messages = {
+                success: '操作成功完成！',
+                info: '这是一条信息提示',
+                warning: '请注意这个警告',
+                error: '发生了一个错误'
+            };
+            errorHandler.showToast(messages[type], type);
+        }
+
+        function testMultipleToasts() {
+            errorHandler.showToast('第一条消息', 'info');
+            setTimeout(() => errorHandler.showToast('第二条消息', 'success'), 500);
+            setTimeout(() => errorHandler.showToast('第三条消息', 'warning'), 1000);
+        }
+
+        // 剪贴板测试
+        function testClipboardSupport() {
+            const supported = ClipboardManager.isSupported();
+            showResult('clipboard', `剪贴板支持: ${supported ? '✅ 支持' : '❌ 不支持'}`);
+        }
+
+        async function testCopyImage() {
+            const imageUrl = 'https://via.placeholder.com/300';
+            const result = await ClipboardManager.copyImage(imageUrl);
+            showResult('clipboard', JSON.stringify(result, null, 2));
+            if (result.success) {
+                showSuccess(result.message);
+            } else {
+                showError(result.message);
+            }
+        }
+
+        async function testCopyText() {
+            const result = await ClipboardManager.copyText('测试文本内容');
+            showResult('clipboard', JSON.stringify(result, null, 2));
+            if (result.success) {
+                showSuccess(result.message);
+            } else {
+                showError(result.message);
+            }
+        }
+
+        function testClipboardError() {
+            const error = ErrorHandler.createError(
+                ErrorTypes.CLIPBOARD_PERMISSION_DENIED,
+                '剪贴板权限被拒绝'
+            );
+            errorHandler.handle(error, 'Clipboard Test');
+        }
+
+        // EXIF 测试
+        function testEXIFSupport() {
+            const supported = EXIFReader.isLibraryLoaded();
+            showResult('exif', `EXIF 库加载: ${supported ? '✅ 已加载' : '❌ 未加载'}`);
+        }
+
+        async function testEXIFParse() {
+            showResult('exif', '正在解析 EXIF 数据...');
+            const imageUrl = 'https://via.placeholder.com/300';
+            const exifData = await EXIFReader.readFromUrl(imageUrl);
+            showResult('exif', JSON.stringify(exifData, null, 2));
+        }
+
+        function testEXIFError() {
+            const error = ErrorHandler.createError(
+                ErrorTypes.EXIF_PARSE_ERROR,
+                'EXIF 数据解析失败'
+            );
+            errorHandler.handle(error, 'EXIF Test');
+        }
+
+        // 存储测试
+        function testStorageQuota() {
+            const used = new Blob(Object.values(localStorage)).size;
+            const quota = 5 * 1024 * 1024; // 假设 5MB
+            const percentage = ((used / quota) * 100).toFixed(2);
+            showResult('storage', `已使用: ${(used / 1024).toFixed(2)} KB\n配额: ${(quota / 1024 / 1024).toFixed(2)} MB\n使用率: ${percentage}%`);
+        }
+
+        function testSaveData() {
+            try {
+                const testData = { test: 'data', timestamp: Date.now() };
+                localStorage.setItem('test_data', JSON.stringify(testData));
+                showResult('storage', '数据保存成功');
+                showSuccess('数据已保存');
+            } catch (error) {
+                showResult('storage', `保存失败: ${error.message}`);
+                errorHandler.handle(error, 'Storage Test');
+            }
+        }
+
+        function testStorageQuotaError() {
+            const error = ErrorHandler.createError(
+                ErrorTypes.STORAGE_QUOTA_EXCEEDED,
+                '存储空间不足'
+            );
+            errorHandler.handle(error, 'Storage Test');
+        }
+
+        function testCleanupOldData() {
+            errorHandler.cleanupOldData();
+            showResult('storage', '旧数据清理完成');
+            showSuccess('已清理旧数据');
+        }
+
+        // 兼容性测试
+        function testBrowserCompatibility() {
+            const compatibility = ErrorHandler.checkBrowserCompatibility();
+            showResult('compatibility', JSON.stringify(compatibility, null, 2));
+        }
+
+        function testPerformanceDetection() {
+            const isLowPerf = ErrorHandler.isLowPerformance();
+            const cores = navigator.hardwareConcurrency || '未知';
+            const memory = navigator.deviceMemory || '未知';
+            showResult('compatibility', 
+                `设备性能: ${isLowPerf ? '⚠️ 低性能' : '✅ 正常'}\n` +
+                `CPU 核心数: ${cores}\n` +
+                `设备内存: ${memory} GB`
+            );
+        }
+
+        function testFeatureSupport() {
+            const features = {
+                clipboard: ErrorHandler.isFeatureSupported('clipboard'),
+                indexedDB: ErrorHandler.isFeatureSupported('indexedDB'),
+                localStorage: ErrorHandler.isFeatureSupported('localStorage'),
+                requestAnimationFrame: ErrorHandler.isFeatureSupported('requestAnimationFrame'),
+                fetch: ErrorHandler.isFeatureSupported('fetch'),
+                promises: ErrorHandler.isFeatureSupported('promises'),
+                es6: ErrorHandler.isFeatureSupported('es6')
+            };
+            showResult('compatibility', JSON.stringify(features, null, 2));
+        }
+
+        // 全局错误测试
+        function testThrowError() {
+            throw new Error('这是一个测试错误');
+        }
+
+        function testPromiseRejection() {
+            Promise.reject(new Error('这是一个 Promise 拒绝'));
+        }
+
+        function testSafeExecute() {
+            const result = safeExecute(() => {
+                throw new Error('安全执行测试错误');
+            }, 'Safe Execute Test', '默认值');
+            showInfo(`安全执行返回: ${result}`);
+        }
+
+        async function testSafeExecuteAsync() {
+            const result = await safeExecuteAsync(async () => {
+                throw new Error('安全异步执行测试错误');
+            }, 'Safe Execute Async Test', '默认值');
+            showInfo(`安全异步执行返回: ${result}`);
+        }
+
+        // 辅助函数
+        function showResult(section, content) {
+            const resultDiv = document.getElementById(`${section}-result`);
+            const outputPre = document.getElementById(`${section}-output`);
+            resultDiv.style.display = 'block';
+            outputPre.textContent = content;
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+        }
+    </script>
+</body>
+</html>

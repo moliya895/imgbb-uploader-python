@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>空格键收藏功能测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .test-info {
+            background: #e3f2fd;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #2196f3;
+        }
+
+        .test-info h2 {
+            color: #1976d2;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .test-info ul {
+            margin-left: 1.5rem;
+            color: #555;
+        }
+
+        .test-info li {
+            margin: 0.3rem 0;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .photo-card {
+            position: relative;
+            background: #f5f5f5;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .photo-card .favorite-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.2s;
+        }
+
+        .photo-card .favorite-icon:hover {
+            background: white;
+            transform: scale(1.1);
+        }
+
+        .photo-card .favorite-icon i {
+            color: #ccc;
+            font-size: 16px;
+        }
+
+        .photo-card .favorite-icon.favorited i {
+            color: #e74c3c;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .modal-favorite {
+            position: absolute;
+            top: 20px;
+            right: 70px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.2s;
+        }
+
+        .modal-favorite i {
+            color: #ccc;
+        }
+
+        .modal-favorite.favorited i {
+            color: #e74c3c;
+        }
+
+        .modal-info {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            color: #333;
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .modal-prev {
+            left: 20px;
+        }
+
+        .modal-next {
+            right: 20px;
+        }
+
+        .log-panel {
+            background: #263238;
+            color: #aed581;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 2rem;
+        }
+
+        .log-entry {
+            margin: 0.3rem 0;
+            padding: 0.2rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .log-entry.success {
+            color: #81c784;
+        }
+
+        .log-entry.error {
+            color: #e57373;
+        }
+
+        .log-entry.info {
+            color: #64b5f6;
+        }
+
+        .log-entry.warning {
+            color: #ffb74d;
+        }
+
+        .clear-log {
+            background: #546e7a;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+
+        .clear-log:hover {
+            background: #455a64;
+        }
+
+        .stats {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 空格键收藏功能测试</h1>
+        
+        <div class="test-info">
+            <h2>测试说明</h2>
+            <ul>
+                <li><strong>点击图片</strong>：打开模态框查看大图</li>
+                <li><strong>按空格键</strong>：切换当前图片的收藏状态</li>
+                <li><strong>按左右箭头</strong>：切换上一张/下一张图片</li>
+                <li><strong>按 ESC</strong>：关闭模态框</li>
+                <li><strong>点击爱心图标</strong>：直接切换收藏状态</li>
+            </ul>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="totalImages">0</div>
+                <div class="stat-label">总图片数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="favoriteCount">0</div>
+                <div class="stat-label">已收藏</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="spacebarCount">0</div>
+                <div class="stat-label">空格键操作次数</div>
+            </div>
+        </div>
+
+        <div class="gallery" id="gallery"></div>
+
+        <h2>📋 操作日志</h2>
+        <button class="clear-log" onclick="clearLog()">清空日志</button>
+        <div class="log-panel" id="logPanel"></div>
+    </div>
+
+    <!-- 模态框 -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <button class="modal-favorite" id="modalFavoriteBtn" onclick="toggleModalFavorite()">
+                <i class="fas fa-heart"></i>
+            </button>
+            <button class="modal-nav modal-prev" onclick="prevImage()">&lt;</button>
+            <button class="modal-nav modal-next" onclick="nextImage()">&gt;</button>
+            <img class="modal-image" id="modalImage" alt="查看图片">
+            <div class="modal-info" id="modalInfo">
+                <span id="modalCounter">1 / 10</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 测试数据
+        const testImages = [
+            { id: 1, url: 'https://picsum.photos/400/300?random=1', title: '测试图片 1' },
+            { id: 2, url: 'https://picsum.photos/400/300?random=2', title: '测试图片 2' },
+            { id: 3, url: 'https://picsum.photos/400/300?random=3', title: '测试图片 3' },
+            { id: 4, url: 'https://picsum.photos/400/300?random=4', title: '测试图片 4' },
+            { id: 5, url: 'https://picsum.photos/400/300?random=5', title: '测试图片 5' },
+            { id: 6, url: 'https://picsum.photos/400/300?random=6', title: '测试图片 6' },
+            { id: 7, url: 'https://picsum.photos/400/300?random=7', title: '测试图片 7' },
+            { id: 8, url: 'https://picsum.photos/400/300?random=8', title: '测试图片 8' },
+        ];
+
+        // 收藏状态（使用 Set 存储收藏的图片 ID）
+        const favorites = new Set();
+        
+        // 当前查看的图片索引
+        let currentIndex = 0;
+        
+        // 空格键操作计数
+        let spacebarCount = 0;
+
+        // 初始化
+        function init() {
+            log('初始化测试页面', 'info');
+            renderGallery();
+            updateStats();
+            bindKeyboardEvents();
+            log('✓ 初始化完成，共 ' + testImages.length + ' 张图片', 'success');
+        }
+
+        // 渲染图片库
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = '';
+
+            testImages.forEach((img, index) => {
+                const card = document.createElement('div');
+                card.className = 'photo-card';
+                card.innerHTML = `
+                    <img src="${img.url}" alt="${img.title}">
+                    <div class="favorite-icon ${favorites.has(img.id) ? 'favorited' : ''}" 
+                         onclick="toggleFavorite(event, ${img.id})">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                `;
+                card.onclick = (e) => {
+                    if (!e.target.closest('.favorite-icon')) {
+                        openModal(index);
+                    }
+                };
+                gallery.appendChild(card);
+            });
+
+            log('渲染了 ' + testImages.length + ' 张图片', 'info');
+        }
+
+        // 切换收藏状态
+        function toggleFavorite(event, imageId) {
+            if (event) {
+                event.stopPropagation();
+            }
+
+            const wasFavorited = favorites.has(imageId);
+            
+            if (wasFavorited) {
+                favorites.delete(imageId);
+                log(`❌ 取消收藏图片 ${imageId}`, 'warning');
+            } else {
+                favorites.add(imageId);
+                log(`❤️ 收藏图片 ${imageId}`, 'success');
+            }
+
+            // 更新 UI
+            updateFavoriteIcons(imageId);
+            updateStats();
+        }
+
+        // 更新收藏图标
+        function updateFavoriteIcons(imageId) {
+            const isFavorited = favorites.has(imageId);
+            
+            // 更新图片卡片上的图标
+            const cards = document.querySelectorAll('.photo-card');
+            cards.forEach((card, index) => {
+                if (testImages[index].id === imageId) {
+                    const icon = card.querySelector('.favorite-icon');
+                    if (icon) {
+                        if (isFavorited) {
+                            icon.classList.add('favorited');
+                        } else {
+                            icon.classList.remove('favorited');
+                        }
+                    }
+                }
+            });
+
+            // 更新模态框中的按钮
+            const modalBtn = document.getElementById('modalFavoriteBtn');
+            if (modalBtn && testImages[currentIndex].id === imageId) {
+                if (isFavorited) {
+                    modalBtn.classList.add('favorited');
+                } else {
+                    modalBtn.classList.remove('favorited');
+                }
+            }
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            document.getElementById('totalImages').textContent = testImages.length;
+            document.getElementById('favoriteCount').textContent = favorites.size;
+            document.getElementById('spacebarCount').textContent = spacebarCount;
+        }
+
+        // 打开模态框
+        function openModal(index) {
+            currentIndex = index;
+            const img = testImages[index];
+            
+            const modal = document.getElementById('modal');
+            const modalImage = document.getElementById('modalImage');
+            const modalCounter = document.getElementById('modalCounter');
+            const modalFavoriteBtn = document.getElementById('modalFavoriteBtn');
+
+            modalImage.src = img.url;
+            modalCounter.textContent = `${index + 1} / ${testImages.length}`;
+            
+            // 更新收藏按钮状态
+            if (favorites.has(img.id)) {
+                modalFavoriteBtn.classList.add('favorited');
+            } else {
+                modalFavoriteBtn.classList.remove('favorited');
+            }
+
+            modal.classList.add('active');
+            log(`📷 打开图片 ${img.id} (${index + 1}/${testImages.length})`, 'info');
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+            log('关闭模态框', 'info');
+        }
+
+        // 上一张图片
+        function prevImage() {
+            if (currentIndex > 0) {
+                openModal(currentIndex - 1);
+            } else {
+                log('已经是第一张图片', 'warning');
+            }
+        }
+
+        // 下一张图片
+        function nextImage() {
+            if (currentIndex < testImages.length - 1) {
+                openModal(currentIndex + 1);
+            } else {
+                log('已经是最后一张图片', 'warning');
+            }
+        }
+
+        // 切换模态框中的收藏状态
+        function toggleModalFavorite() {
+            const img = testImages[currentIndex];
+            toggleFavorite(null, img.id);
+            log('🖱️ 点击模态框收藏按钮', 'info');
+        }
+
+        // 绑定键盘事件
+        function bindKeyboardEvents() {
+            document.addEventListener('keydown', (e) => {
+                const modal = document.getElementById('modal');
+                const isModalOpen = modal.classList.contains('active');
+
+                if (!isModalOpen) return;
+
+                log(`⌨️ 按下按键: ${e.key} (keyCode: ${e.keyCode})`, 'info');
+
+                if (e.key === 'Escape') {
+                    closeModal();
+                } else if (e.key === 'ArrowLeft') {
+                    prevImage();
+                } else if (e.key === 'ArrowRight') {
+                    nextImage();
+                } else if (e.key === ' ' || e.key === 'Spacebar' || e.keyCode === 32) {
+                    e.preventDefault(); // 防止页面滚动
+                    
+                    spacebarCount++;
+                    updateStats();
+                    
+                    const img = testImages[currentIndex];
+                    toggleFavorite(null, img.id);
+                    
+                    log(`⭐ 空格键切换收藏 (第 ${spacebarCount} 次)`, 'success');
+                }
+            });
+
+            log('✓ 键盘事件已绑定', 'success');
+        }
+
+        // 日志功能
+        function log(message, type = 'info') {
+            const logPanel = document.getElementById('logPanel');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            entry.textContent = `[${timestamp}] ${message}`;
+            
+            logPanel.appendChild(entry);
+            logPanel.scrollTop = logPanel.scrollHeight;
+        }
+
+        function clearLog() {
+            const logPanel = document.getElementById('logPanel');
+            logPanel.innerHTML = '';
+            log('日志已清空', 'info');
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

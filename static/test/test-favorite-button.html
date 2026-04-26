@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>收藏按钮测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .photo-card {
+            width: 300px;
+            height: 300px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            margin: 20px;
+            display: inline-block;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .thumbnail-container {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+        }
+
+        /* 收藏图标样式 */
+        .card-favorite-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .photo-card:hover .card-favorite-icon {
+            opacity: 1;
+        }
+
+        .card-favorite-icon.favorited {
+            opacity: 1;
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.9);
+        }
+
+        .card-favorite-icon:hover {
+            transform: scale(1.15);
+        }
+
+        /* 复选框样式 */
+        .image-checkbox {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 24px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #667eea;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 10;
+            opacity: 0.7;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-card:hover .image-checkbox {
+            opacity: 1;
+        }
+
+        .image-checkbox.checked {
+            background: #667eea;
+            opacity: 1;
+        }
+
+        .image-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .info {
+            padding: 10px;
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            margin: 10px 0;
+        }
+
+        .success {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+        }
+
+        .warning {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>收藏按钮显示测试</h1>
+
+    <div class="test-section">
+        <h2>测试 1: 基础收藏图标显示</h2>
+        <div class="info">
+            <strong>预期结果：</strong>
+            <ul>
+                <li>右上角应该显示一个半透明的心形图标</li>
+                <li>悬停时图标应该完全显示</li>
+                <li>点击后图标应该变红色</li>
+            </ul>
+        </div>
+
+        <div class="photo-card" id="card1">
+            <div class="thumbnail-container">
+                <div class="card-favorite-icon" id="favorite1">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div class="image-checkbox" id="checkbox1"></div>
+            </div>
+        </div>
+
+        <div class="photo-card" id="card2">
+            <div class="thumbnail-container">
+                <div class="card-favorite-icon favorited" id="favorite2">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div class="image-checkbox checked" id="checkbox2"></div>
+            </div>
+        </div>
+
+        <div>
+            <button class="btn-primary" onclick="toggleFavorite('favorite1')">切换卡片1收藏状态</button>
+            <button class="btn-primary" onclick="toggleFavorite('favorite2')">切换卡片2收藏状态</button>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>测试 2: Font Awesome 图标加载</h2>
+        <div class="info">
+            <strong>检查 Font Awesome 是否正确加载：</strong>
+        </div>
+        <div style="font-size: 24px; padding: 20px;">
+            <i class="fas fa-heart"></i> 实心心形
+            <i class="far fa-heart"></i> 空心心形
+            <i class="fas fa-check"></i> 对勾
+            <i class="fas fa-times"></i> 叉号
+        </div>
+        <div id="fontAwesomeStatus" class="info"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>测试 3: 交互测试</h2>
+        <div class="info">
+            <strong>测试步骤：</strong>
+            <ol>
+                <li>悬停在图片卡片上，观察图标变化</li>
+                <li>点击收藏图标，观察状态变化</li>
+                <li>点击复选框，观察选中状态</li>
+            </ol>
+        </div>
+        <div id="interactionLog" style="background: #f5f5f5; padding: 10px; border-radius: 4px; min-height: 100px; font-family: monospace; font-size: 12px;">
+            <strong>交互日志：</strong><br>
+        </div>
+    </div>
+
+    <script>
+        // 检查 Font Awesome 是否加载
+        window.addEventListener('load', () => {
+            const testIcon = document.querySelector('.fas.fa-heart');
+            const computedStyle = window.getComputedStyle(testIcon);
+            const fontFamily = computedStyle.fontFamily;
+            
+            const statusDiv = document.getElementById('fontAwesomeStatus');
+            if (fontFamily.includes('Font Awesome')) {
+                statusDiv.className = 'info success';
+                statusDiv.innerHTML = '<strong>✓ Font Awesome 已正确加载</strong><br>字体: ' + fontFamily;
+            } else {
+                statusDiv.className = 'info warning';
+                statusDiv.innerHTML = '<strong>⚠ Font Awesome 可能未正确加载</strong><br>字体: ' + fontFamily;
+            }
+        });
+
+        // 切换收藏状态
+        function toggleFavorite(id) {
+            const icon = document.getElementById(id);
+            icon.classList.toggle('favorited');
+            
+            const isFavorited = icon.classList.contains('favorited');
+            logInteraction(`收藏图标 ${id} ${isFavorited ? '已收藏' : '取消收藏'}`);
+        }
+
+        // 记录交互
+        function logInteraction(message) {
+            const log = document.getElementById('interactionLog');
+            const time = new Date().toLocaleTimeString();
+            log.innerHTML += `<br>[${time}] ${message}`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // 绑定所有收藏图标的点击事件
+        document.querySelectorAll('.card-favorite-icon').forEach(icon => {
+            icon.addEventListener('click', (e) => {
+                e.stopPropagation();
+                icon.classList.toggle('favorited');
+                const isFavorited = icon.classList.contains('favorited');
+                logInteraction(`点击收藏图标 ${icon.id} - ${isFavorited ? '已收藏' : '取消收藏'}`);
+            });
+        });
+
+        // 绑定所有复选框的点击事件
+        document.querySelectorAll('.image-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('click', (e) => {
+                e.stopPropagation();
+                checkbox.classList.toggle('checked');
+                const isChecked = checkbox.classList.contains('checked');
+                logInteraction(`点击复选框 ${checkbox.id} - ${isChecked ? '已选中' : '取消选中'}`);
+            });
+        });
+
+        // 绑定卡片悬停事件
+        document.querySelectorAll('.photo-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                logInteraction(`悬停在卡片 ${card.id} 上`);
+            });
+        });
+
+        logInteraction('页面加载完成，开始测试...');
+    </script>
+</body>
+</html>

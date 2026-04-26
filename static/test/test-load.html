@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>脚本加载测试</title>
+</head>
+<body>
+    <h1>JavaScript 加载测试</h1>
+    <div id="result"></div>
+
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/album-manager.js"></script>
+    <script src="/static/js/image-manager.js"></script>
+    <script src="/static/js/upload-manager.js"></script>
+    
+    <script>
+        const result = document.getElementById('result');
+        const checks = [];
+
+        // 检查所有类和实例
+        checks.push(`APIClient: ${typeof APIClient !== 'undefined' ? '✅' : '❌'}`);
+        checks.push(`AlbumManager: ${typeof AlbumManager !== 'undefined' ? '✅' : '❌'}`);
+        checks.push(`ImageManager: ${typeof ImageManager !== 'undefined' ? '✅' : '❌'}`);
+        checks.push(`UploadManager: ${typeof UploadManager !== 'undefined' ? '✅' : '❌'}`);
+        checks.push(`apiClient 实例: ${typeof apiClient !== 'undefined' ? '✅' : '❌'}`);
+
+        result.innerHTML = '<pre>' + checks.join('\n') + '</pre>';
+
+        // 尝试创建实例
+        if (typeof apiClient !== 'undefined' && typeof AlbumManager !== 'undefined') {
+            try {
+                const testManager = new AlbumManager(apiClient);
+                result.innerHTML += '<p style="color: green;">✅ AlbumManager 实例创建成功</p>';
+                result.innerHTML += '<p>AlbumManager.init 方法: ' + (typeof testManager.init === 'function' ? '✅ 存在' : '❌ 不存在') + '</p>';
+            } catch (e) {
+                result.innerHTML += '<p style="color: red;">❌ 创建失败: ' + e.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>
